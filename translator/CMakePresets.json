@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Release, baseline x64 (the DLL that ships)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "BUILD_ARCH": "x86-64-v2"
+      }
+    },
+    {
+      "name": "release-avx2",
+      "displayName": "Release, /arch:AVX2 (comparison only)",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/release-avx2",
+      "cacheVariables": { "BUILD_ARCH": "native" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release", "targets": ["mcmat_translator", "mcmat_cli"] },
+    { "name": "release-avx2", "configurePreset": "release-avx2", "targets": ["mcmat_translator", "mcmat_cli"] }
+  ]
+}

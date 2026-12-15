@@ -1,0 +1,20 @@
+Enable
+Disabled
+General
+Debug
+Settings
+Enable follower looting
+Show notifications
+Maximum followers
+Followers will pick up arrows after combat. Requires a save reload.
+Press this key to open the follower menu.
+Default: {0} seconds
+Chance: {1}%
+Gold found: %d
+<font color='#ff0000'>Warning:</font> this cannot be undone.
+This option is not available.\nInstall the required mod first.
+Stamina
+Magicka
+Dragonborn
+Lydia will carry your burdens.
+Only works in Whiterun and other major cities.

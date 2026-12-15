@@ -1,0 +1,68 @@
+diff --git a/inference/marian-fork/CMakeLists.txt b/inference/marian-fork/CMakeLists.txt
+index e22af91..c0a443a 100644
+--- a/inference/marian-fork/CMakeLists.txt
++++ b/inference/marian-fork/CMakeLists.txt
+@@ -195,8 +195,12 @@ include(GetVersionFromFile)
+ message(STATUS "Project name: ${PROJECT_NAME}")
+ message(STATUS "Project version: ${PROJECT_VERSION_STRING_FULL}")
+ 
++# MCM Auto Translator: the needed submodules are checked out by build.ps1; this call would
++# pull every submodule of the parent repository (emsdk, kenlm, fbgemm, ...).
++if(NOT MARIAN_SKIP_SUBMODULE_UPDATE)
+ execute_process(COMMAND git submodule update --init --recursive --no-fetch
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
++endif()
+ 
+ # Note that with CMake MSVC build, the option CMAKE_BUILD_TYPE is automatically derived from the key
+ # 'configurationType' in CMakeSettings.json configurations
+diff --git a/inference/marian-fork/src/common/logging.cpp b/inference/marian-fork/src/common/logging.cpp
+index c21cf42..2210c01 100644
+--- a/inference/marian-fork/src/common/logging.cpp
++++ b/inference/marian-fork/src/common/logging.cpp
+@@ -149,7 +149,7 @@ void switchtoMultinodeLogging(std::string nodeIdStr) {
+ 
+ namespace marian {
+   std::string noinline getCallStack(size_t skipLevels) {
+-  #if defined(WASM_COMPATIBLE_SOURCE) || defined(__ANDROID__)
++  #if defined(WASM_COMPATIBLE_SOURCE) || defined(__ANDROID__) || defined(MARIAN_NO_CALLSTACK)
+     return "Callstacks not supported in WASM or Android builds currently";
+   #else
+     return ::Microsoft::MSR::CNTK::DebugUtil::GetCallStack(skipLevels + 2, /*makeFunctionNamesStandOut=*/true);
+diff --git a/inference/marian-fork/src/tensors/cpu/prod.cpp b/inference/marian-fork/src/tensors/cpu/prod.cpp
+index 057b0b9..d84423c 100755
+--- a/inference/marian-fork/src/tensors/cpu/prod.cpp
++++ b/inference/marian-fork/src/tensors/cpu/prod.cpp
+@@ -30,7 +30,7 @@ void Prod(marian::Tensor C,
+           bool transB,
+           float beta,
+           float scalar) {
+-#if BLAS_FOUND || USE_RUY_SGEMM
++#if BLAS_FOUND || USE_RUY_SGEMM || USE_MCMAT_SGEMM
+   float alpha = scalar;
+ 
+   int m = A->shape().elements() / A->shape()[-1];
+diff --git a/inference/marian-fork/src/tensors/cpu/prod_blas.h b/inference/marian-fork/src/tensors/cpu/prod_blas.h
+index 4738c5e..2867572 100644
+--- a/inference/marian-fork/src/tensors/cpu/prod_blas.h
++++ b/inference/marian-fork/src/tensors/cpu/prod_blas.h
+@@ -11,6 +11,11 @@
+     #include "ruy/ruy.h"
+     #include "ruy/system_aligned_alloc.h"
+ #pragma GCC pop
++#elif USE_MCMAT_SGEMM
++// MCM Auto Translator: minimal single-threaded sgemm, see translator/src/mcmat_sgemm.cpp
++extern "C" void mcmat_sgemm(int transA, int transB, int M, int N, int K, float alpha,
++                            const float* A, int lda, const float* B, int ldb,
++                            float beta, float* C, int ldc);
+ #endif
+ 
+ #if USE_RUY_SGEMM
+@@ -164,6 +169,8 @@ inline void sgemm(bool transA,
+                 beta,
+                 c,
+                 ldc);
++#elif USE_MCMAT_SGEMM
++        mcmat_sgemm(transA, transB, rows_a, rows_b, width, alpha, a, lda, b, ldb, beta, c, ldc);
+ #else 
+     transA; transB; rows_a; rows_b; width; alpha; a; lda; b; ldb; beta; c; ldc; // make compiler happy
+     ABORT("Marian must be compiled with a BLAS library");

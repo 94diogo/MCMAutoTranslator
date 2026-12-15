@@ -1,0 +1,136 @@
+# MCM Auto Translator: design
+
+Ideia do autor de 12/12/2026, desenhada na conversa "Ideias de mod". Ainda não há código.
+
+## Para que serve
+
+O jogador joga o Skyrim SE em português, russo, japonês, chinês ou inglês, mas os MCMs de muitos mods vêm em outra língua, quase sempre em inglês. O MCM Auto Translator traduz **só os MCMs** para a língua em que o jogo está, sozinho, uma vez, sem o jogador fazer nada.
+
+O autor: "o jogador quer o mcm no mesmo idioma que joga o restante do jogo".
+
+## Metas
+
+- Traduzir automaticamente os textos de todo MCM instalado (SkyUI e MCM Helper) para a língua do jogo.
+- A tradução é feita **uma vez** e gravada. Depois o mod só lê o que gravou. Quando um mod novo é instalado, traduz só os textos novos.
+- Línguas: inglês, português do Brasil, russo, japonês e chinês simplificado.
+- Funcionar sem internet e sem conta ou chave de nenhum serviço.
+
+## Não é meta
+
+- Traduzir itens, diálogos, livros, nomes, plugins (ESP) ou qualquer coisa fora do MCM.
+- Ter MCM próprio ou opções. O autor: "sem menu, é um mod autoexplicativo e não vejo necessidade de ter um menu com opções de nada".
+- Escolher a língua: ela vem do próprio jogo.
+
+## Seria um fracasso mesmo funcionando
+
+- **O jogo demorar mais para abrir ou carregar.** Foi o que o autor disse que mais incomodaria ("jogo demorar mais"). Nada pode bloquear o menu principal, o carregamento do save ou o jogo em andamento.
+- Estragar um MCM: mudar o que o mod grava, quebrar uma opção ou alterar os arquivos dos outros mods.
+
+## Decisões do autor
+
+| Assunto | Decisão |
+| --- | --- |
+| Nome | **MCM Auto Translator** |
+| Distribuição | **Um arquivo por língua** na página do Nexus, em vez de um FOMOD com todas |
+| MCM parcialmente traduzido pelo autor do mod | **Traduzir o que resta**: o que o autor já traduziu fica; só o que ficou na língua original é traduzido |
+| Primeira tradução terminada | **Aviso na tela** |
+| Menu próprio | **Nenhum** |
+| Quando traduzir | Na entrada do jogo, em segundo plano, uma vez só (ideia do próprio autor) |
+| Quando a primeira tradução roda (12/12) | **Só no menu principal e com o jogo pausado**; continua de onde parou nas próximas sessões. Nunca durante o jogo |
+| Português sair com cara de Portugal (12/12) | **Lista fixa de troca PT-PT→BR** aplicada depois da tradução (ecrã→tela, utilizador→usuário, ficheiro→arquivo etc.), mantendo o modelo pequeno |
+
+## Como funciona
+
+### 1. Língua de destino
+**Escolha minha (12/12, depois da revisão):** a língua vem do **arquivo baixado** (cada um dos 5 arquivos traz a sua), não do `sLanguage`. Motivos:
+- O Skyrim SE não tem português oficial. Quem joga em PT-BR usa tradução da comunidade com `sLanguage=ENGLISH`; o jogo do próprio autor está assim.
+- O chinês oficial do jogo é o tradicional, e o pedido é o simplificado ("chinês (comum)").
+
+O `sLanguage` só serve de aviso: se ele for de uma língua oficial diferente da do arquivo (ex.: arquivo russo com o jogo em `JAPANESE`), o log avisa.
+
+**Como saber que um texto já está traduzido (escolha minha):** os pacotes de tradução PT-BR costumam escrever português dentro do próprio `<Mod>_ENGLISH.txt`. Por isso a decisão é feita **frase a frase**, com um detector de língua leve:
+- só é traduzida a frase detectada como inglês;
+- frase curta demais, ambígua, ou só com número ou símbolo fica como está.
+
+Na dúvida, não traduz: deixar um texto sem tradução é melhor do que estragar uma tradução feita por gente.
+
+**Língua de origem (escolha minha):** só textos em **inglês** são traduzidos (inglês para PT-BR, russo, japonês e chinês). No arquivo de inglês, a origem é russo e chinês, as línguas mais comuns de mods não ingleses. Um MCM em chinês para quem joga em português fica como está, porque passar pelo inglês dobraria o tempo e o tamanho do arquivo.
+
+### 2. Juntar os textos (sem mexer nos mods)
+Na entrada do jogo, numa thread própria, a DLL lê:
+1. **Arquivos de tradução do SkyUI e do MCM Helper** (`Interface/Translations/<Mod>_<LÍNGUA>.txt`, chaves `$NOME`). Uma chave que já existe na língua do jogo fica como está; uma chave que só existe em outra língua (normalmente `_ENGLISH`) entra na fila.
+2. **Textos escritos direto nos scripts de MCM** (`.pex` de scripts que estendem `SKI_ConfigBase`, soltos ou dentro de BSA): os textos da tabela de strings do script. Muitos mods passam o texto do menu direto, como em `AddToggleOption("Enable loot")`, sem chave de tradução.
+3. **`config.json` do MCM Helper** (`MCM/Config/<Mod>/config.json`): os textos e chaves dos menus.
+
+Filtro dos textos de script: a tabela de strings do `.pex` também tem nomes de variáveis, chaves do StorageUtil, nomes de arquivo, nomes de eventos etc. Só entram na fila textos com cara de texto de menu (com letras e espaços, sem cara de identificador ou caminho). O critério exato fica com quem construir, mas errar para o lado de traduzir de menos é melhor do que traduzir um nome interno: a troca é feita só no que vai para a tela (item 4), então um texto interno traduzido por engano não muda o comportamento do mod, mas desperdiça tempo.
+
+### 3. Traduzir no próprio PC
+- Tradutor local, sem internet: **Bergamot** (o tradutor do Firefox, C++, roda no processador), com um modelo por par de línguas (cerca de 20 a 40 MB cada; tamanho e licença a conferir).
+- Pares necessários: inglês para português, russo, japonês e chinês. Para o jogador que joga em inglês, os pares de outras línguas para o inglês, pelo menos russo e chinês para o inglês, que são as línguas comuns de mods não ingleses (a conferir quais existem).
+- Roda com prioridade baixa e no máximo 1 ou 2 núcleos (escolha minha), e **só no menu principal ou com o jogo pausado** (decisão do autor, 12/12). Ao voltar ao jogo, pausa; o progresso é gravado aos poucos e a próxima sessão continua de onde parou.
+- No arquivo PT-BR, uma lista fixa troca palavras típicas de Portugal pelas do Brasil depois da tradução (decisão do autor, 12/12).
+- Resultado gravado num arquivo de cache por língua em `Data/SKSE/Plugins/MCMAutoTranslator/`, com o texto de origem, a tradução e o mod de origem. Da segunda vez em diante só esse arquivo é lido.
+- Um **arquivo de correções** editável pelo jogador vence a tradução automática (escolha minha: frases curtas traduzidas sem contexto erram às vezes).
+
+### 4. Trocar na tela
+- Quando um MCM mostra um texto, a DLL troca pelo traduzido, se houver. O texto nunca é trocado no que o mod grava ou compara; só no que vai para o menu.
+- O que não estiver traduzido ainda aparece como está. Se o jogador abrir um MCM antes de a primeira tradução terminar, ele vê o menu na língua original e traduzido na próxima vez.
+- Onde interceptar fica para quem construir (ver "Fica para quem construir").
+
+### 5. Aviso
+Ao terminar a primeira tradução, um aviso curto na tela, na língua do jogo, por exemplo "MCMs traduzidos: 37 mods". Mods novos traduzidos depois geram o mesmo aviso com o novo número. O detalhe vai para o log `MCMAutoTranslator.log`.
+
+## Na página do Nexus
+
+- 5 arquivos principais, um por língua. Cada um traz a DLL e o modelo daquela língua (escolha minha: o jogador baixa um arquivo e pronto, sem "principal + opcional").
+- Requisitos: SKSE, Address Library, SkyUI (ou o MCM Helper para os mods que usam).
+- Versões do jogo: como no FAI, a descrição diz em qual versão foi testado.
+
+## Restrições
+
+- DLL SKSE em C++ com CommonLibSSE-NG, como no FAI (escolha minha). A licença GPL da CommonLibSSE-NG obriga a publicar o código no GitHub, como nos outros mods do autor.
+- Nenhum arquivo de outro mod é alterado. Remover o MCM Auto Translator volta tudo ao original.
+- Texto de aviso curto, até cerca de 50 caracteres, uma frase (regra dos mods do autor).
+- Nenhum texto do mod diz que copia outro mod.
+
+## Fica para quem construir
+
+- **Onde interceptar o texto do MCM.** Candidatos:
+  - as chamadas do script do SkyUI à interface (`UI.InvokeString*` / `SetOptionStrings` no `SKI_ConfigBase`);
+  - a camada do Scaleform no menu de configuração;
+  - ou o tradutor de strings do jogo (`$CHAVE`).
+  Escolher o que pega os três tipos de texto com menos risco.
+- O critério para separar texto de menu de nome interno nos `.pex`.
+- O formato do cache e do arquivo de correções.
+- Como saber que um texto já está na língua do jogo (detecção de língua simples ou comparação com o arquivo da língua).
+- Como ler `.pex` dentro de BSA.
+
+## A conferir antes de começar
+
+- **Conferido em 12/12** (repositórios mozilla/translations, firefox-translations-models, browsermt/bergamot-translator e o registro `models.json` da Mozilla):
+  - Licença: modelos e bergamot-translator em **MPL 2.0**. Permite redistribuir; exige manter os avisos de licença e indicar onde está o código-fonte.
+  - Pares que existem em versão "Release" do Firefox: en→pt, en→ru, en→ja, en→zh (e en→zh_hant), ru→en, ja→en, zh→en, pt→en.
+  - Português: o código é só `pt`, sem variante. A configuração de treino (`configs/retrain_hr/en-pt.yml` e `configs/autogenerated/en-pt.yml` no mozilla/translations) usa só corpora OPUS com código `pt`, **nunca `pt_br`**. A mistura é: OpenSubtitles `pt` (68,6 mi de frases, no OPUS é o lado de Portugal, já que o brasileiro é `pt_br`); muito material da UE (DGT, Europarl, JRC, EUbookshop, ELRC, todos de Portugal); textos da web sem variante definida (NLLB 174 mi, ParaCrawl 85 mi, CCAligned); e pouco do Brasil (SciELO, CAPES). **Conclusão (12/12, confiança média): a saída é mista, puxando para Portugal em palavras de interface**. A lista de troca PT-PT→BR é necessária; o teste com frases de MCM confirma.
+  - Chinês: `zh` parece ser o simplificado (há um `zh_hant` separado), não confirmado.
+  - Tamanho do modelo (sem vocabulário e shortlist): ~32 MB nos pares ocidentais, ~44 MB em japonês e chinês (variante base-memory).
+  - O bergamot-translator é biblioteca C++ nativa, mas a documentação só mostra build com `make`; **build no Windows/MSVC não confirmado**.
+- **Alternativas ao Bergamot (pesquisa de 12/12):**
+  - **OPUS-MT (Helsinki) + CTranslate2:** o `opus-mt-tc-big-en-pt` tem PT-BR de verdade (token `>>pob<<`); russo pelo `en-zle`; não achei en→ja nem en→zh "tc-big" (os antigos são fracos). Licença CC-BY 4.0. Motor C++ com Windows, int8. Modelo transformer-big, bem maior e mais lento que os do Firefox.
+  - **TranslateGemma 4B (Google, jan/2026) via llama.cpp:** melhor qualidade, aceita contexto ("opção de menu de mod do Skyrim, português do Brasil") e glossário. ~2,5 GB por arquivo e dezenas de vezes mais lento. Termos do Gemma permitem redistribuir com condições (licença exata do TranslateGemma a conferir).
+  - **Hy-MT1.5 / Hy-MT2 1.8B (Tencent):** bom e pequeno para LLM (~0,5–1 GB), mas a licença exclui União Europeia, Reino Unido e Coreia do Sul. **Descartado** para o Nexus.
+  - **Sugestão (12/12): manter o Bergamot.** Nenhuma alternativa é mais rápida; as melhores em qualidade custam muito em tempo e tamanho, que é o que o autor mais quer evitar. Plano B para o PT-BR, se a lista de troca não bastar: só o arquivo PT-BR usar OPUS-MT `>>pob<<`.
+- Se o Bergamot compila e roda dentro de uma DLL SKSE (dependências, tamanho final).
+- Quanto tempo leva traduzir uma lista grande de MCMs (a lista do perfil Default do autor serve de teste).
+- Mods parecidos (pesquisa de 12/12): o SSE Auto Translator e o xTranslator traduzem plugins ou um mod de cada vez, como ferramenta de quem publica tradução. Nenhum traduz todo MCM sozinho dentro do jogo.
+
+## Arquitetura adotada (15/12/2026)
+
+Substitui o que as seções acima diziam sobre ganchos no motor.
+
+- **Sem gancho no jogo.** Quando o diário abre, o plugin embrulha funções do próprio painel do SkyUI (`_root.ConfigPanelFader.configPanel`) com um `GFxFunctionHandler` em C++: `setPageNames`, `setOptionTextBuffer`, `setOptionStrValueBuffer`, `setInfoText`, `setTitleText`, `setMenuDialogOptions`, `showMessageDialog`, `invalidateOptionData` (valor do `optionCursor`) e `setModNames` (só para saber os nomes de mod e nunca traduzi-los).
+- **Dois plugins.** `MCMAutoTranslator.dll` (SKSE) e `mcmat_translator.dll` (motor Bergamot, API em C, carregado só quando há o que traduzir). Separados para não misturar as bibliotecas dos dois.
+- **Duas fontes de texto.** (1) Leitura prévia: scripts `.pex` que descendem de `SKI_ConfigBase` (soltos e em BSA), `MCM/Config/*/config.json` e arquivos de tradução em inglês quando falta o da língua do jogo. (2) Aprendizado na tela: texto desconhecido visto num MCM entra na fila; texto com número não é aprendido.
+- **Quando traduz.** Uma thread em prioridade ociosa, só com o menu principal aberto ou o jogo pausado (nunca em tela de carregamento). Lotes de 12. Modelo sai da memória após 1 minuto parado.
+- **Onde guarda.** `Documentos\My Games\Skyrim Special Edition\SKSE\MCMAutoTranslator\` (`cache_`, `keys_`, `pending_`, `corrections_` + código da língua). Fora da pasta do mod para o Vortex não acusar mudança externa.
+- **Língua de destino.** Vem do `MCMAutoTranslator.ini` do pacote baixado (`Language=PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH`), não do `sLanguage`.
+- **Pastas.** `native/` (plugin), `translator/` (motor), `models/` (modelos por par), `arte/`, `nexus/` (textos), `tools/` (build e pacote), `dist/` (zips).

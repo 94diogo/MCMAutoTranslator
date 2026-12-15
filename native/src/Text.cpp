@@ -1,0 +1,715 @@
+#include "PCH.h"
+
+#include "Text.h"
+
+#include <span>
+#include <unordered_set>
+
+namespace mcmat::text
+{
+	namespace
+	{
+		// Decodes one code point; returns 0 at the end and U+FFFD on a bad byte.
+		char32_t Next(std::string_view a_text, std::size_t& a_pos)
+		{
+			if (a_pos >= a_text.size()) {
+				return 0;
+			}
+			const auto b0 = static_cast<unsigned char>(a_text[a_pos]);
+			if (b0 < 0x80) {
+				++a_pos;
+				return b0;
+			}
+			int        extra = 0;
+			char32_t   cp = 0;
+			char32_t   minimum = 0;
+			if ((b0 & 0xE0) == 0xC0) {
+				extra = 1, cp = b0 & 0x1F, minimum = 0x80;
+			} else if ((b0 & 0xF0) == 0xE0) {
+				extra = 2, cp = b0 & 0x0F, minimum = 0x800;
+			} else if ((b0 & 0xF8) == 0xF0) {
+				extra = 3, cp = b0 & 0x07, minimum = 0x10000;
+			} else {
+				++a_pos;
+				return 0xFFFD;
+			}
+			if (a_pos + static_cast<std::size_t>(extra) >= a_text.size()) {
+				a_pos = a_text.size();
+				return 0xFFFD;
+			}
+			for (int i = 1; i <= extra; ++i) {
+				const auto b = static_cast<unsigned char>(a_text[a_pos + i]);
+				if ((b & 0xC0) != 0x80) {
+					++a_pos;
+					return 0xFFFD;
+				}
+				cp = (cp << 6) | (b & 0x3F);
+			}
+			a_pos += static_cast<std::size_t>(extra) + 1;
+			if (cp < minimum || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+				return 0xFFFD;
+			}
+			return cp;
+		}
+
+		bool IsAsciiLetter(char32_t a_cp)
+		{
+			return (a_cp >= U'a' && a_cp <= U'z') || (a_cp >= U'A' && a_cp <= U'Z');
+		}
+
+		const std::unordered_set<std::string_view>& EnglishWords()
+		{
+			static const std::unordered_set<std::string_view> words{
+				"the", "of", "to", "and", "in", "is", "it", "you", "that", "for", "on", "with", "this",
+				"be", "at", "by", "not", "or", "from", "will", "can", "if", "when", "all", "your", "are",
+				"was", "has", "have", "an", "which", "their", "they", "but", "only", "any", "each",
+				"than", "then", "into", "more", "less", "most", "after", "before", "while", "during",
+				"how", "what", "should", "would", "may", "must", "does", "yes", "off",
+				"enable", "enables", "enabled", "disable", "disables", "disabled", "show", "shows", "hide",
+				"hides", "set", "sets", "use", "uses", "used", "using", "default", "defaults", "option",
+				"options", "setting", "settings", "toggle", "toggles", "reset", "mode", "allow", "allows",
+				"allowed", "chance", "value", "values", "time", "times", "level", "levels", "player",
+				"follower", "followers", "damage", "health", "weapon", "weapons", "armor", "spell",
+				"spells", "item", "items", "key", "hotkey", "hotkeys", "button", "menu", "page", "debug",
+				"general", "current", "maximum", "minimum", "max", "min", "amount", "number", "rate",
+				"speed", "distance", "range", "delay", "seconds", "minutes", "hours", "days", "none",
+				"other", "others", "select", "selected", "change", "changes", "changed", "remove",
+				"removes", "add", "adds", "new", "old", "save", "load", "start", "stop", "update",
+				"install", "uninstall", "version", "mod", "mods", "game", "combat", "enemy", "enemies",
+				"gold", "skill", "skills", "perk", "perks", "magic", "also", "will", "these", "those",
+				"between", "without", "within", "about", "there", "here", "every", "always", "never",
+				"click", "press", "pressed", "hold", "open", "close", "choose", "apply", "applies",
+				"requires", "require", "required", "warning", "note", "please", "want", "need", "make",
+				"makes", "get", "gets", "give", "gives", "take", "takes", "keep", "keeps", "them", "its",
+				"his", "her", "who", "one", "two", "both", "same", "such", "very", "just", "even",
+				"being", "been", "were", "out", "up", "down", "over", "under", "through", "until",
+			};
+			return words;
+		}
+
+		const std::unordered_set<std::string_view>& PortugueseWords()
+		{
+			// Words that are not English words too ("a", "as", "do", "no" stay out).
+			static const std::unordered_set<std::string_view> words{
+				"de", "da", "dos", "das", "para", "que", "nao", "uma", "em", "na", "nos", "nas",
+				"aos", "por", "pelo", "pela", "seu", "sua", "seus", "suas", "ou", "um", 
+				"quando", "mais", "menos", "todos", "todas", "este", "esta", "esse", "essa", "isso",
+				"sem", "como", "entre", "apenas", "ativar", "ativa", "ativado",
+				"ativada", "desativar", "desativa", "desativado", "desativada", "habilitar", "habilita",
+				"habilitado", "desabilitar", "desabilitado", "mostrar", "mostra", "ocultar", "exibir",
+				"exibe", "usar", "usa", "definir", "opcao", "opcoes", "configuracao",
+				"configuracoes", "geral", "padrao", "tecla", "teclas", "atalho", "nivel", "dano",
+				"vida", "jogador", "seguidor", "seguidores", "itens", "arma", "armas", "armadura",
+				"magia", "magias", "feitico", "feiticos", "inimigo", "inimigos", "valor", "tempo",
+				"segundos", "minutos", "horas", "dias", "nenhum", "nenhuma", "ligado",
+				"desligado", "salvar", "carregar", "remover", "adicionar", "novo", "aviso",
+				"voce", "sera", "esta", "estao", "pode", "podem", "deve", "tambem", "ja",
+				"quantidade", "velocidade", "distancia", "ouro", "pericia", "pericias",
+				"pagina", "depuracao", "atual", "maximo", "minimo", "selecionar", "alterar",
+				"muda", "mudar", "requer", "precisa", "sempre", "nunca", "cada", "outro", "outros",
+				"peso", "limite", "carga", "bolsa", "pocao", "pocoes", "funcao", "classe", "venda",
+			};
+			return words;
+		}
+
+		// Folds an accented Latin letter to its base letter, lower case; 0 if not Latin.
+		char Fold(char32_t a_cp)
+		{
+			if (IsAsciiLetter(a_cp)) {
+				return static_cast<char>(a_cp | 0x20);
+			}
+			switch (a_cp) {
+			case U'à': case U'á': case U'â': case U'ã': case U'ä': case U'À': case U'Á': case U'Â': case U'Ã': case U'Ä':
+				return 'a';
+			case U'è': case U'é': case U'ê': case U'ë': case U'È': case U'É': case U'Ê': case U'Ë':
+				return 'e';
+			case U'ì': case U'í': case U'î': case U'ï': case U'Ì': case U'Í': case U'Î': case U'Ï':
+				return 'i';
+			case U'ò': case U'ó': case U'ô': case U'õ': case U'ö': case U'Ò': case U'Ó': case U'Ô': case U'Õ': case U'Ö':
+				return 'o';
+			case U'ù': case U'ú': case U'û': case U'ü': case U'Ù': case U'Ú': case U'Û': case U'Ü':
+				return 'u';
+			case U'ç': case U'Ç':
+				return 'c';
+			case U'ñ': case U'Ñ':
+				return 'n';
+			default:
+				return 0;
+			}
+		}
+
+		void Append(std::string& a_out, char32_t a_cp)
+		{
+			if (a_cp < 0x80) {
+				a_out += static_cast<char>(a_cp);
+			} else if (a_cp < 0x800) {
+				a_out += static_cast<char>(0xC0 | (a_cp >> 6));
+				a_out += static_cast<char>(0x80 | (a_cp & 0x3F));
+			} else if (a_cp < 0x10000) {
+				a_out += static_cast<char>(0xE0 | (a_cp >> 12));
+				a_out += static_cast<char>(0x80 | ((a_cp >> 6) & 0x3F));
+				a_out += static_cast<char>(0x80 | (a_cp & 0x3F));
+			} else {
+				a_out += static_cast<char>(0xF0 | (a_cp >> 18));
+				a_out += static_cast<char>(0x80 | ((a_cp >> 12) & 0x3F));
+				a_out += static_cast<char>(0x80 | ((a_cp >> 6) & 0x3F));
+				a_out += static_cast<char>(0x80 | (a_cp & 0x3F));
+			}
+		}
+
+		// The {..}, %x and $ tokens of a text, in order of appearance.
+		std::vector<std::string> Tokens(std::string_view a_text)
+		{
+			std::vector<std::string> tokens;
+			for (std::size_t i = 0; i < a_text.size(); ++i) {
+				const char c = a_text[i];
+				if (c == '{') {
+					const auto end = a_text.find('}', i);
+					if (end != std::string_view::npos && end - i <= 12) {
+						tokens.emplace_back(a_text.substr(i, end - i + 1));
+						i = end;
+					}
+				} else if (c == '%') {
+					std::size_t j = i + 1;
+					while (j < a_text.size() && (std::isdigit(static_cast<unsigned char>(a_text[j])) || a_text[j] == '.')) {
+						++j;
+					}
+					if (j < a_text.size() && std::isalpha(static_cast<unsigned char>(a_text[j]))) {
+						tokens.emplace_back(a_text.substr(i, j - i + 1));
+						i = j;
+					} else {
+						tokens.emplace_back("%");
+					}
+				} else if (c == '$') {
+					tokens.emplace_back("$");
+				}
+			}
+			std::ranges::sort(tokens);
+			return tokens;
+		}
+	}
+
+	Tally& Tally::operator+=(const Tally& a_rhs)
+	{
+		asciiLetters += a_rhs.asciiLetters;
+		latinExtended += a_rhs.latinExtended;
+		cyrillic += a_rhs.cyrillic;
+		kana += a_rhs.kana;
+		cjk += a_rhs.cjk;
+		words += a_rhs.words;
+		englishHits += a_rhs.englishHits;
+		portugueseHits += a_rhs.portugueseHits;
+		return *this;
+	}
+
+	bool ValidUtf8(std::string_view a_text)
+	{
+		std::size_t pos = 0;
+		while (pos < a_text.size()) {
+			if (Next(a_text, pos) == 0xFFFD) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	Tally Count(std::string_view a_text)
+	{
+		Tally       tally;
+		std::string word;
+		bool        inTag = false;
+		const auto  flush = [&]() {
+			if (word.empty()) {
+				return;
+			}
+			++tally.words;
+			if (EnglishWords().contains(word)) {
+				++tally.englishHits;
+			}
+			if (PortugueseWords().contains(word)) {
+				++tally.portugueseHits;
+			}
+			word.clear();
+		};
+
+		std::size_t pos = 0;
+		while (pos < a_text.size()) {
+			const char32_t cp = Next(a_text, pos);
+			if (cp == U'<') {
+				// A tag only if it closes soon: "Damage < 50" is plain text.
+				const auto close = a_text.find('>', pos);
+				if (close != std::string_view::npos && close - pos <= 200) {
+					inTag = true;
+				}
+				flush();
+				continue;
+			}
+			if (cp == U'>') {
+				inTag = false;
+				continue;
+			}
+			if (inTag) {
+				continue;  // tag names and attributes are not text
+			}
+			if (const char folded = Fold(cp); folded != 0) {
+				word += folded;
+				if (IsAsciiLetter(cp)) {
+					++tally.asciiLetters;
+				} else {
+					++tally.latinExtended;
+				}
+				continue;
+			}
+			flush();
+			if (cp >= 0x0400 && cp <= 0x052F) {
+				++tally.cyrillic;
+			} else if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) {
+				++tally.kana;
+			} else if ((cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF)) {
+				++tally.cjk;
+			}
+		}
+		flush();
+		return tally;
+	}
+
+	std::string LowerAscii(std::string_view a_text)
+	{
+		std::string lower(a_text);
+		for (auto& ch : lower) {
+			if (ch >= 'A' && ch <= 'Z') {
+				ch = static_cast<char>(ch | 0x20);
+			}
+		}
+		return lower;
+	}
+
+	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
+	{
+		if (a_text.size() > 1500 || !ValidUtf8(a_text)) {
+			return {};
+		}
+		const Tally t = Count(a_text);
+
+		if (a_target == Lang::kEnglish) {
+			// English players: Russian and Chinese are the usual other source languages.
+			if (t.kana > 0) {
+				return {};
+			}
+			if (t.cyrillic >= 2 && t.cjk == 0) {
+				return "ru-en"sv;
+			}
+			if (t.cjk >= 2 && t.cyrillic == 0) {
+				return "zh-en"sv;
+			}
+			return {};
+		}
+
+		// Every other target translates from English only: plain Latin letters.
+		if (t.asciiLetters < 2 || t.cyrillic > 0 || t.kana > 0 || t.cjk > 0 || t.latinExtended > 0) {
+			return {};
+		}
+		// One word alone gives the model nothing to go on ("Apply" comes back as
+		// a job application) and is often a name. Those come from the word list
+		// shipped with the mod, or stay as they are.
+		if (t.words < 2) {
+			// A plain dictionary-looking word still goes ("Farms", "Skin"); an
+			// identifier ("bUseFilmicCurve", "fSpeed_2") or a short code does not.
+			// A value slot does not count: "{0} Points" is the word "Points".
+			std::string bare;
+			bool        inSlot = false;
+			for (const char c : Trim(a_text)) {
+				if (c == '{') {
+					inSlot = true;
+				} else if (c == '}') {
+					inSlot = false;
+				} else if (!inSlot) {
+					bare += c;
+				}
+			}
+			const std::string_view word = Trim(bare);
+			bool                   plain = word.size() >= 4;
+			for (std::size_t i = 0; plain && i < word.size(); ++i) {
+				const char c = word[i];
+				const bool lower = c >= 'a' && c <= 'z';
+				const bool upper = c >= 'A' && c <= 'Z';
+				if (!lower && !upper) {
+					plain = false;
+				} else if (upper && i > 0 && word[i - 1] >= 'a' && word[i - 1] <= 'z') {
+					plain = false;  // camelCase
+				}
+			}
+			// Names of the setting the model would turn into something else.
+			static const std::unordered_set<std::string_view> names{
+				"forsworn", "stormcloak", "stormcloaks", "thalmor", "dovahkiin", "draugr", "falmer", "dwemer",
+				"dremora", "daedra", "aedra", "khajiit", "argonian", "breton", "redguard", "altmer", "bosmer",
+				"dunmer", "orsimer", "thane", "jarl", "housecarl", "septim", "lich", "atronach", "skyrim",
+				"sneak", "sneaking", "speechcraft", "nightingale", "greybeards", "blades", "companions", "dawnguard",
+				"dragonborn", "hearthfire", "solstheim", "sovngarde", "nirnroot", "skooma", "riekling", "spriggan"
+			};
+			// Four capitals or fewer is an acronym ("SKSE", "FISS"); "FISHING" is a word.
+			if (plain && word.size() <= 4 && std::ranges::none_of(word, [](char a_c) { return a_c >= 'a' && a_c <= 'z'; })) {
+				plain = false;
+			}
+			if (!plain || names.contains(LowerAscii(word))) {
+				return {};
+			}
+		}
+		// A file name ("Creatures.xml") is not text.
+		for (const auto ext : { ".xml"sv, ".json"sv, ".ini"sv, ".esp"sv, ".esm"sv, ".esl"sv, ".dll"sv, ".txt"sv, ".swf"sv }) {
+			const std::string_view core = Trim(a_text);
+			if (core.size() > ext.size() && LowerAscii(core.substr(core.size() - ext.size())) == ext) {
+				return {};
+			}
+		}
+
+		switch (a_target) {
+		case Lang::kRussian:
+			return "en-ru"sv;
+		case Lang::kJapanese:
+			return "en-ja"sv;
+		case Lang::kChinese:
+			return "en-zh"sv;
+		default:
+			break;
+		}
+
+		// Portuguese shares the alphabet with English, so the words decide. Many
+		// Brazilian translation packs write Portuguese into the English files:
+		// a human translation must never be run through the model again.
+		if (t.portugueseHits > 0 && t.englishHits < 4 * t.portugueseHits) {
+			return {};
+		}
+		if (t.englishHits > 0) {
+			return "en-pt"sv;
+		}
+		// No evidence in the text itself: the company it keeps decides.
+		const bool contextIsEnglish = a_context.englishHits >= 3 && a_context.latinExtended == 0 &&
+		                              a_context.englishHits >= 4 * a_context.portugueseHits;
+		return contextIsEnglish ? "en-pt"sv : std::string_view{};
+	}
+
+	std::vector<Piece> Split(std::string_view a_text)
+	{
+		std::vector<Piece> pieces;
+		std::string        current;
+		const auto         flush = [&]() {
+			if (current.empty()) {
+				return;
+			}
+			const Tally t = Count(current);
+			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk > 0;
+			pieces.push_back({ std::move(current), hasLetters });
+			current.clear();
+		};
+
+		for (std::size_t i = 0; i < a_text.size(); ++i) {
+			const char c = a_text[i];
+			if (c == '<') {
+				const auto end = a_text.find('>', i);
+				if (end != std::string_view::npos && end - i <= 200) {
+					flush();
+					pieces.push_back({ std::string(a_text.substr(i, end - i + 1)), false });
+					i = end;
+					continue;
+				}
+			}
+			if (c == '\n' || c == '\r') {
+				flush();
+				pieces.push_back({ std::string(1, c), false });
+				continue;
+			}
+			// Translation files write a line break as the two characters \n.
+			if (c == '\\' && i + 1 < a_text.size() && a_text[i + 1] == 'n') {
+				flush();
+				pieces.push_back({ "\\n", false });
+				++i;
+				continue;
+			}
+			current += c;
+		}
+		flush();
+		return pieces;
+	}
+
+	bool TokensKept(std::string_view a_source, std::string_view a_output)
+	{
+		return Tokens(a_source) == Tokens(a_output);
+	}
+
+	namespace
+	{
+		using WordPair = std::pair<std::string_view, std::string_view>;
+
+		// Whole words only, lower-case keys; the first letter's case is carried over.
+		std::string ReplaceWords(const std::string& a_text, std::span<const WordPair> pairs)
+		{
+			const auto isWordByte = [](unsigned char a_c) {
+				return a_c >= 0x80 || std::isalnum(a_c) != 0 || a_c == '-';
+			};
+
+			std::string out;
+			out.reserve(a_text.size() + 16);
+			std::size_t i = 0;
+			while (i < a_text.size()) {
+				if (!isWordByte(static_cast<unsigned char>(a_text[i]))) {
+					out += a_text[i++];
+					continue;
+				}
+				std::size_t j = i;
+				while (j < a_text.size() && isWordByte(static_cast<unsigned char>(a_text[j]))) {
+					++j;
+				}
+				const std::string_view word(a_text.data() + i, j - i);
+				// Lower-case copy for the lookup: only the ASCII first letter varies in practice.
+				std::string lower(word);
+				const bool  capital = !lower.empty() && lower[0] >= 'A' && lower[0] <= 'Z';
+				for (auto& ch : lower) {
+					if (ch >= 'A' && ch <= 'Z') {
+						ch = static_cast<char>(ch | 0x20);
+					}
+				}
+				std::string_view replacement = word;
+				for (const auto& [from, to] : pairs) {
+					if (lower == from) {
+						replacement = to;
+						break;
+					}
+				}
+				if (replacement.data() == word.data()) {
+					out += word;
+				} else {
+					std::string fixed(replacement);
+					if (capital && !fixed.empty() && fixed[0] >= 'a' && fixed[0] <= 'z') {
+						fixed[0] = static_cast<char>(fixed[0] & ~0x20);
+					}
+					out += fixed;
+				}
+				i = j;
+			}
+			return out;
+		}
+
+		void ReplaceAll(std::string& a_text, std::string_view a_from, std::string_view a_to)
+		{
+			for (auto at = a_text.find(a_from); at != std::string::npos; at = a_text.find(a_from, at + a_to.size())) {
+				a_text.replace(at, a_from.size(), a_to);
+			}
+		}
+	}
+
+	std::string ToBrazilian(std::string a_text)
+	{
+		static constexpr WordPair pairs[] = {
+			{ "ecrã", "tela" },
+			{ "ecrãs", "telas" },
+			{ "ficheiro", "arquivo" },
+			{ "ficheiros", "arquivos" },
+			{ "utilizador", "usuário" },
+			{ "utilizadores", "usuários" },
+			{ "definições", "configurações" },
+			{ "definição", "configuração" },
+			{ "premir", "pressionar" },
+			{ "premido", "pressionado" },
+			{ "desactivar", "desativar" },
+			{ "activar", "ativar" },
+			{ "activado", "ativado" },
+			{ "desactivado", "desativado" },
+			{ "acção", "ação" },
+			{ "acções", "ações" },
+			{ "actual", "atual" },
+			{ "actualizar", "atualizar" },
+			{ "actualização", "atualização" },
+			{ "selecção", "seleção" },
+			{ "seleccionar", "selecionar" },
+			{ "seleccionado", "selecionado" },
+			{ "direcção", "direção" },
+			{ "objecto", "objeto" },
+			{ "objectos", "objetos" },
+			{ "efectuar", "efetuar" },
+			{ "registo", "registro" },
+			{ "registar", "registrar" },
+			{ "secção", "seção" },
+			{ "secções", "seções" },
+			{ "castanho", "marrom" },
+			{ "registos", "registros" },
+			{ "equipa", "equipe" },
+			{ "controlo", "controle" },
+			{ "controlos", "controles" },
+			{ "planeado", "planejado" },
+			{ "palavra-passe", "senha" },
+			{ "contacto", "contato" },
+			{ "facto", "fato" },
+			{ "óptimo", "ótimo" },
+			{ "optimizar", "otimizar" },
+			{ "optimização", "otimização" },
+		};
+		return ReplaceWords(a_text, pairs);
+	}
+
+	std::string GameTermsPt(std::string_view a_source, std::string a_text)
+	{
+		// The model does not know the game: it writes the everyday word. Where the
+		// English names the stat, the word the game itself uses goes in.
+		const auto source = LowerAscii(a_source);
+		if (source.find("health") != std::string::npos) {
+			static constexpr WordPair pairs[] = { { "saúde", "vida" } };
+			a_text = ReplaceWords(a_text, pairs);
+		}
+		if (source.find("vanilla") != std::string::npos) {
+			// "vanilla" (the unmodded game) comes back as the flavour. "armas de
+			// baunilha" -> "armas originais", "jogo de baunilha" -> "jogo original".
+			for (const std::string_view word : { "baunilha"sv, "Baunilha"sv, "BAUNILHA"sv }) {
+				for (auto at = a_text.find(word); at != std::string::npos; at = a_text.find(word, at)) {
+					auto       start = at;
+					const bool upper = word[1] == 'A';
+					for (const std::string_view link : { " de "sv, " da "sv, " DE "sv, " DA "sv }) {
+						if (start >= link.size() && std::string_view(a_text).substr(start - link.size(), link.size()) == link) {
+							start -= link.size() - 1;  // keep the space before it
+							break;
+						}
+					}
+					// Plural when the word before it is.
+					bool plural = false;
+					if (start >= 2 && a_text[start - 1] == ' ') {
+						const char last = a_text[start - 2];
+						plural = last == 's' || last == 'S';
+					}
+					std::string_view to = upper ? (plural ? "ORIGINAIS"sv : "ORIGINAL"sv) : (plural ? "originais"sv : "original"sv);
+					std::string      fixed(to);
+					if (!upper && word[0] == 'B' && start == at) {
+						fixed[0] = 'O';
+					}
+					a_text.replace(start, at + word.size() - start, fixed);
+					at = start + fixed.size();
+				}
+			}
+		}
+		if (source.find("stamina") != std::string::npos && source.find("resist") == std::string::npos) {
+			static constexpr WordPair pairs[] = { { "resistência", "vigor" } };
+			auto replaced = ReplaceWords(a_text, pairs);
+			if (replaced != a_text) {
+				// "resistência" is feminine, "vigor" is not.
+				for (const auto& [from, to] : { WordPair{ "da vigor", "do vigor" }, { "Da vigor", "Do vigor" }, { "na vigor", "no vigor" },
+						 { "Na vigor", "No vigor" }, { " a vigor", " o vigor" }, { "A vigor", "O vigor" }, { "à vigor", "ao vigor" },
+						 { "sua vigor", "seu vigor" }, { "Sua vigor", "Seu vigor" }, { "pela vigor", "pelo vigor" }, { "uma vigor", "um vigor" } }) {
+					ReplaceAll(replaced, from, to);
+				}
+				a_text = std::move(replaced);
+			}
+		}
+		return a_text;
+	}
+
+	std::string StripModelNoise(std::string_view a_source, std::string a_text, Lang a_target)
+	{
+		// A label the model cannot read comes back with "translation" or
+		// "in English" stuck to it.
+		std::span<const std::string_view> tails;
+		static constexpr std::string_view pt[] = { "(Tradução)", "Tradução", "(em inglês)", "(Em inglês)", "Em inglês", "em inglês" };
+		static constexpr std::string_view ru[] = { "(перевод)", "Перевод", "(на английском)", "(англ.)" };
+		static constexpr std::string_view ja[] = { "(翻訳)", "翻訳", "(英語)", "（英語）" };
+		static constexpr std::string_view zh[] = { "(翻译)", "翻译", "(英文)", "（英文）", "(英语)", "（英语）" };
+		switch (a_target) {
+		case Lang::kPortugueseBR:
+			tails = pt;
+			break;
+		case Lang::kRussian:
+			tails = ru;
+			break;
+		case Lang::kJapanese:
+			tails = ja;
+			break;
+		case Lang::kChinese:
+			tails = zh;
+			break;
+		default:
+			return a_text;
+		}
+		const auto source = LowerAscii(a_source);
+		if (source.find("transl") != std::string::npos || source.find("english") != std::string::npos) {
+			return a_text;
+		}
+		for (const auto tail : tails) {
+			const std::string_view core = Trim(a_text);
+			if (core.size() > tail.size() && core.ends_with(tail)) {
+				a_text = std::string(Trim(core.substr(0, core.size() - tail.size())));
+				break;
+			}
+		}
+		return a_text;
+	}
+
+	std::string Narrow(std::wstring_view a_wide)
+	{
+		std::string out;
+		out.reserve(a_wide.size() * 2);
+		for (std::size_t i = 0; i < a_wide.size(); ++i) {
+			char32_t cp = a_wide[i];
+			if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < a_wide.size()) {
+				const char32_t low = a_wide[i + 1];
+				if (low >= 0xDC00 && low <= 0xDFFF) {
+					cp = 0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
+					++i;
+				}
+			}
+			Append(out, cp);
+		}
+		return out;
+	}
+
+	std::wstring Widen(std::string_view a_utf8)
+	{
+		std::wstring out;
+		out.reserve(a_utf8.size());
+		std::size_t pos = 0;
+		while (pos < a_utf8.size()) {
+			const char32_t cp = Next(a_utf8, pos);
+			if (cp >= 0x10000) {
+				const char32_t v = cp - 0x10000;
+				out += static_cast<wchar_t>(0xD800 + (v >> 10));
+				out += static_cast<wchar_t>(0xDC00 + (v & 0x3FF));
+			} else {
+				out += static_cast<wchar_t>(cp);
+			}
+		}
+		return out;
+	}
+
+	std::string_view Trim(std::string_view a_text)
+	{
+		const auto isSpace = [](char a_c) { return a_c == ' ' || a_c == '\t' || a_c == '\n' || a_c == '\r'; };
+		while (!a_text.empty() && isSpace(a_text.front())) {
+			a_text.remove_prefix(1);
+		}
+		while (!a_text.empty() && isSpace(a_text.back())) {
+			a_text.remove_suffix(1);
+		}
+		return a_text;
+	}
+
+	Peeled PeelTags(std::string_view a_text)
+	{
+		std::size_t head = 0;
+		// The end of a tag the script opened in another piece: "<font color='" + c + "'>Text</font>".
+		if (a_text.starts_with("'>") || a_text.starts_with("\">")) {
+			head = 2;
+		}
+		while (head < a_text.size() && a_text[head] == '<') {
+			const auto close = a_text.find('>', head);
+			if (close == std::string_view::npos) {
+				break;
+			}
+			head = close + 1;
+		}
+		std::size_t tail = a_text.size();
+		while (tail > head && a_text[tail - 1] == '>') {
+			const auto open = a_text.rfind('<', tail - 1);
+			if (open == std::string_view::npos || open < head) {
+				break;
+			}
+			tail = open;
+		}
+		return { a_text.substr(0, head), a_text.substr(head, tail - head), a_text.substr(tail) };
+	}
+}

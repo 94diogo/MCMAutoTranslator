@@ -1,0 +1,7 @@
+native/build/
+native/tests/*/build/
+translator/build/
+translator/extern/
+translator/bin/
+models/*/
+*.log

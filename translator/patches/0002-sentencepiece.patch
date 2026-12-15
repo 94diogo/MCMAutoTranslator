@@ -1,0 +1,50 @@
+diff --git a/src/common.h b/src/common.h
+index 7c6c43c..621aa50 100644
+--- a/src/common.h
++++ b/src/common.h
+@@ -101,7 +101,12 @@ bool GetTestCounter();
+ class Die {
+  public:
+   explicit Die(bool die) : die_(die) {}
++#ifdef SPM_THROW_ON_ABORT
++  // MCM Auto Translator: Abort() throws instead of calling exit(); let it leave the destructor.
++  ~Die() noexcept(false) {
++#else
+   ~Die() {
++#endif
+     std::cerr << std::endl;
+     if (die_) {
+       Abort();
+diff --git a/src/error.cc b/src/error.cc
+index f2ea7ed..3c8c7b3 100644
+--- a/src/error.cc
++++ b/src/error.cc
+@@ -13,6 +13,7 @@
+ // limitations under the License.!
+ 
+ #include <cstring>
++#include <stdexcept>
+ #include "common.h"
+ #include "sentencepiece_processor.h"
+ 
+@@ -21,6 +22,10 @@ namespace error {
+ int gTestCounter = 0;
+ 
+ void Abort() {
++#ifdef SPM_THROW_ON_ABORT
++  // MCM Auto Translator: never terminate the host process.
++  throw std::runtime_error("sentencepiece: unrecoverable error");
++#endif
+   if (GetTestCounter() == 1) {
+     SetTestCounter(2);
+   } else {
+@@ -30,6 +35,9 @@ void Abort() {
+ }
+ 
+ void Exit(int code) {
++#ifdef SPM_THROW_ON_ABORT
++  throw std::runtime_error("sentencepiece: exit requested");
++#endif
+   if (GetTestCounter() == 1) {
+     SetTestCounter(2);
+   } else {
