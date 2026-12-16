@@ -1,6 +1,6 @@
 # MCM Auto Translator: source
 
-Source code of **MCM Auto Translator**, a Skyrim Special Edition mod that translates the MCM (SkyUI mod configuration menus) of every installed mod into the language the player plays in: Brazilian Portuguese, Russian, Japanese, Simplified Chinese, or English (from Russian and Chinese). It works offline, once, and keeps the result.
+Source code of **MCM Auto Translator**, a Skyrim Special Edition mod that translates the MCM (SkyUI mod configuration menus) of every installed mod into the language the player plays in: Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean, or English (from Russian, Chinese and Korean). It works offline, once, and keeps the result.
 
 The mod itself (one download per language, with its language model) is on Nexus Mods. This repository holds the source of the two DLLs, published as their licences require.
 

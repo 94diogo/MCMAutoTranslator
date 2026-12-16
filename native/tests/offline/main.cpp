@@ -1,5 +1,5 @@
 // Offline run of everything but the game: scan a Data folder, queue, translate, save.
-// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH> [maxTexts]
+// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH|SPANISH|KOREAN> [maxTexts]
 //   modDir  = a staged SKSE/Plugins/MCMAutoTranslator (engine DLL, models, corrections.txt)
 //   userDir = where the cache files are written (an empty folder)
 #include "PCH.h"
@@ -30,6 +30,8 @@ int wmain(int argc, wchar_t** argv)
 	else if (language == L"JAPANESE") lang = text::Lang::kJapanese;
 	else if (language == L"CHINESE") lang = text::Lang::kChinese;
 	else if (language == L"ENGLISH") lang = text::Lang::kEnglish;
+	else if (language == L"SPANISH") lang = text::Lang::kSpanish;
+	else if (language == L"KOREAN") lang = text::Lang::kKorean;
 
 	std::filesystem::create_directories(userDir);
 	store::Init(lang, userDir, modDir);

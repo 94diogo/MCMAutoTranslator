@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the Firefox Translations models used by MCM Auto Translator.
 
-usage: python fetch_models.py <models_dir> [pair ...]      (default pairs: all six)
+usage: python fetch_models.py <models_dir> [pair ...]      (default pairs: all of PAIRS)
 
 Reads Mozilla's public model registry, picks for each pair the variant Firefox ships on desktop,
 downloads model / vocab(s) / lexical shortlist, gunzips them and stores them under fixed names:
@@ -13,7 +13,7 @@ and (re)writes <models_dir>/SOURCES.md with the exact URLs, sizes and SHA-256.
 import gzip, hashlib, json, os, sys, urllib.request
 
 REGISTRY = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"
-PAIRS = ["en-pt", "en-ru", "en-ja", "en-zh", "ru-en", "zh-en"]
+PAIRS = ["en-pt", "en-ru", "en-ja", "en-zh", "en-es", "en-ko", "ru-en", "zh-en", "ko-en"]
 
 
 def rank(m):

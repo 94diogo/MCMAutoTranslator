@@ -1,14 +1,15 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(MCMAutoTranslator VERSION 1.0.0 LANGUAGES CXX)
+project(MCMAutoTranslator VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
-# CommonLibSSE-NG (alandtse, tag v16.12.0): the submodule in extern/.
-set(COMMONLIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../extern/CommonLibSSE-NG")
+# CommonLibSSE-NG (alandtse, tag v16.12.0): the checkout FollowerNameplates pins
+# as a submodule. SE + AE in one DLL, no VR.
+set(COMMONLIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../FollowerNameplates/extern/CommonLibSSE-NG")
 set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)

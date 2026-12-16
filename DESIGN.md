@@ -4,7 +4,7 @@ Ideia do autor de 12/12/2026, desenhada na conversa "Ideias de mod". Ainda não 
 
 ## Para que serve
 
-O jogador joga o Skyrim SE em português, russo, japonês, chinês ou inglês, mas os MCMs de muitos mods vêm em outra língua, quase sempre em inglês. O MCM Auto Translator traduz **só os MCMs** para a língua em que o jogo está, sozinho, uma vez, sem o jogador fazer nada.
+O jogador joga o Skyrim SE em português, russo, japonês, chinês, espanhol, coreano ou inglês, mas os MCMs de muitos mods vêm em outra língua, quase sempre em inglês. O MCM Auto Translator traduz **só os MCMs** para a língua em que o jogo está, sozinho, uma vez, sem o jogador fazer nada.
 
 O autor: "o jogador quer o mcm no mesmo idioma que joga o restante do jogo".
 
@@ -12,7 +12,7 @@ O autor: "o jogador quer o mcm no mesmo idioma que joga o restante do jogo".
 
 - Traduzir automaticamente os textos de todo MCM instalado (SkyUI e MCM Helper) para a língua do jogo.
 - A tradução é feita **uma vez** e gravada. Depois o mod só lê o que gravou. Quando um mod novo é instalado, traduz só os textos novos.
-- Línguas: inglês, português do Brasil, russo, japonês e chinês simplificado.
+- Línguas: inglês, português do Brasil, russo, japonês, chinês simplificado, espanhol e coreano (os dois últimos na 1.1.0).
 - Funcionar sem internet e sem conta ou chave de nenhum serviço.
 
 ## Não é meta
@@ -54,7 +54,7 @@ O `sLanguage` só serve de aviso: se ele for de uma língua oficial diferente da
 
 Na dúvida, não traduz: deixar um texto sem tradução é melhor do que estragar uma tradução feita por gente.
 
-**Língua de origem (escolha minha):** só textos em **inglês** são traduzidos (inglês para PT-BR, russo, japonês e chinês). No arquivo de inglês, a origem é russo e chinês, as línguas mais comuns de mods não ingleses. Um MCM em chinês para quem joga em português fica como está, porque passar pelo inglês dobraria o tempo e o tamanho do arquivo.
+**Língua de origem (escolha minha):** só textos em **inglês** são traduzidos (inglês para PT-BR, russo, japonês, chinês, espanhol e coreano). No arquivo de inglês, a origem é russo, chinês e coreano (coreano na 1.1.0), as línguas mais comuns de mods não ingleses. Um MCM em chinês para quem joga em português fica como está, porque passar pelo inglês dobraria o tempo e o tamanho do arquivo.
 
 ### 2. Juntar os textos (sem mexer nos mods)
 Na entrada do jogo, numa thread própria, a DLL lê:
@@ -132,5 +132,13 @@ Substitui o que as seções acima diziam sobre ganchos no motor.
 - **Duas fontes de texto.** (1) Leitura prévia: scripts `.pex` que descendem de `SKI_ConfigBase` (soltos e em BSA), `MCM/Config/*/config.json` e arquivos de tradução em inglês quando falta o da língua do jogo. (2) Aprendizado na tela: texto desconhecido visto num MCM entra na fila; texto com número não é aprendido.
 - **Quando traduz.** Uma thread em prioridade ociosa, só com o menu principal aberto ou o jogo pausado (nunca em tela de carregamento). Lotes de 12. Modelo sai da memória após 1 minuto parado.
 - **Onde guarda.** `Documentos\My Games\Skyrim Special Edition\SKSE\MCMAutoTranslator\` (`cache_`, `keys_`, `pending_`, `corrections_` + código da língua). Fora da pasta do mod para o Vortex não acusar mudança externa.
-- **Língua de destino.** Vem do `MCMAutoTranslator.ini` do pacote baixado (`Language=PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH`), não do `sLanguage`.
+- **Língua de destino.** Vem do `MCMAutoTranslator.ini` do pacote baixado (`Language=PTBR|RUSSIAN|JAPANESE|CHINESE|SPANISH|KOREAN|ENGLISH`), não do `sLanguage`.
 - **Pastas.** `native/` (plugin), `translator/` (motor), `models/` (modelos por par), `arte/`, `nexus/` (textos), `tools/` (build e pacote), `dist/` (zips).
+
+## 1.1.0 (16/12)
+
+- Pacotes novos: espanhol (`en-es`) e coreano (`en-ko`); o pacote inglês também lê coreano (`ko-en`).
+- Para todos os idiomas, menos o português: texto com cara de português ou espanhol (`Tally::latinHits`, cada palavra contada uma vez, sem "tempo" e "valor", sem a palavra antes de "-letra" como em "de-equip") não vai para um modelo de inglês. O caminho do português é o mesmo da 1.0.0 (fila e cache iguais no teste offline).
+- Espanhol e coreano fixam no `corrections.txt` também os rótulos que ficam iguais ("General").
+- O pacote inglês relê os mods uma vez ao atualizar (sufixo `-r5k`) para pegar os menus em coreano; os outros mantêm `-r5`.
+- Publicado pela API com `tools/nexus_update.py` (envia tudo, publica, troca a descrição no fim; multipart acima de 100 MiB).

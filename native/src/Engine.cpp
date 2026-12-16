@@ -80,6 +80,7 @@ namespace mcmat::engine
 			static constexpr std::pair<std::string_view, std::uintmax_t> sizes[] = {
 				{ "en-pt", 31561787 }, { "en-ru", 42992955 }, { "en-ja", 43849787 },
 				{ "en-zh", 43849787 }, { "ru-en", 31561787 }, { "zh-en", 59504955 },
+				{ "en-es", 31561787 }, { "en-ko", 59504955 }, { "ko-en", 59504955 },
 			};
 			for (const auto& [name, size] : sizes) {
 				if (name == a_name) {

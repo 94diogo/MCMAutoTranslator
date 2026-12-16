@@ -112,6 +112,30 @@ namespace mcmat::text
 			return words;
 		}
 
+		const std::unordered_set<std::string_view>& SpanishWords()
+		{
+			// Words that are not English words too, nor names English menus carry
+			// ("a", "no", "me", "general", "son", "usa", "el", "la" stay out), nor
+			// abbreviations English menus use ("ESO", "LOS", "Del", "hay").
+			static const std::unordered_set<std::string_view> words{
+				"de", "para", "que", "por", "cuando", "menos", "todos", "todas", "este", "esta",
+				"estos", "estas", "como", "entre", "activar", "activa",
+				"activado", "activada", "desactivar", "desactivado", "desactivada", "habilitar",
+				"habilitado", "deshabilitar", "deshabilitado", "mostrar", "muestra", "ocultar", "usar",
+				"opcion", "opciones", "configuracion", "ajustes", "predeterminado", "tecla", "teclas",
+				"atajo", "nivel", "dano", "salud", "jugador", "seguidor", "seguidores", "objetos", "arma",
+				"armas", "armadura", "magia", "hechizo", "hechizos", "enemigo", "enemigos",
+				"tiempo", "segundos", "minutos", "horas", "dias", "ninguno", "ninguna", "encendido",
+				"apagado", "guardar", "cargar", "quitar", "eliminar", "anadir", "nuevo", "aviso",
+				"advertencia", "usted", "puede", "pueden", "debe", "tambien", "cantidad",
+				"velocidad", "distancia", "habilidad", "habilidades", "pagina", "depuracion",
+				"maximo", "minimo", "seleccionar", "cambiar", "requiere", "necesita", "siempre",
+				"nunca", "cada", "otro", "otros", "limite", "pocion", "pociones",
+				"funcion", "venta", "aguante",
+			};
+			return words;
+		}
+
 		// Folds an accented Latin letter to its base letter, lower case; 0 if not Latin.
 		char Fold(char32_t a_cp)
 		{
@@ -196,9 +220,12 @@ namespace mcmat::text
 		cyrillic += a_rhs.cyrillic;
 		kana += a_rhs.kana;
 		cjk += a_rhs.cjk;
+		hangul += a_rhs.hangul;
 		words += a_rhs.words;
 		englishHits += a_rhs.englishHits;
 		portugueseHits += a_rhs.portugueseHits;
+		spanishHits += a_rhs.spanishHits;
+		latinHits += a_rhs.latinHits;
 		return *this;
 	}
 
@@ -218,6 +245,7 @@ namespace mcmat::text
 		Tally       tally;
 		std::string word;
 		bool        inTag = false;
+		bool        prefix = false;  // the word is "de" in "de-equip": English, whatever the lists say
 		const auto  flush = [&]() {
 			if (word.empty()) {
 				return;
@@ -229,6 +257,14 @@ namespace mcmat::text
 			if (PortugueseWords().contains(word)) {
 				++tally.portugueseHits;
 			}
+			if (SpanishWords().contains(word)) {
+				++tally.spanishHits;
+			}
+			// Once per word, and not the Portuguese words English uses too.
+			if (!prefix && (PortugueseWords().contains(word) || SpanishWords().contains(word)) && word != "tempo" && word != "valor") {
+				++tally.latinHits;
+			}
+			prefix = false;
 			word.clear();
 		};
 
@@ -260,6 +296,7 @@ namespace mcmat::text
 				}
 				continue;
 			}
+			prefix = !word.empty() && cp == U'-' && pos < a_text.size() && IsAsciiLetter(static_cast<unsigned char>(a_text[pos]));
 			flush();
 			if (cp >= 0x0400 && cp <= 0x052F) {
 				++tally.cyrillic;
@@ -267,6 +304,8 @@ namespace mcmat::text
 				++tally.kana;
 			} else if ((cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF)) {
 				++tally.cjk;
+			} else if ((cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x3130 && cp <= 0x318F)) {
+				++tally.hangul;
 			}
 		}
 		flush();
@@ -292,21 +331,25 @@ namespace mcmat::text
 		const Tally t = Count(a_text);
 
 		if (a_target == Lang::kEnglish) {
-			// English players: Russian and Chinese are the usual other source languages.
+			// English players: Russian, Chinese and Korean are the usual other source languages.
 			if (t.kana > 0) {
 				return {};
 			}
-			if (t.cyrillic >= 2 && t.cjk == 0) {
+			if (t.cyrillic >= 2 && t.cjk == 0 && t.hangul == 0) {
 				return "ru-en"sv;
 			}
-			if (t.cjk >= 2 && t.cyrillic == 0) {
+			if (t.cjk >= 2 && t.cyrillic == 0 && t.hangul == 0) {
 				return "zh-en"sv;
+			}
+			// Korean may carry a few Chinese characters (hanja) among the hangul.
+			if (t.hangul >= 2 && t.cyrillic == 0 && t.hangul > t.cjk) {
+				return "ko-en"sv;
 			}
 			return {};
 		}
 
 		// Every other target translates from English only: plain Latin letters.
-		if (t.asciiLetters < 2 || t.cyrillic > 0 || t.kana > 0 || t.cjk > 0 || t.latinExtended > 0) {
+		if (t.asciiLetters < 2 || t.cyrillic > 0 || t.kana > 0 || t.cjk > 0 || t.hangul > 0 || t.latinExtended > 0) {
 			return {};
 		}
 		// One word alone gives the model nothing to go on ("Apply" comes back as
@@ -363,6 +406,23 @@ namespace mcmat::text
 			}
 		}
 
+		// Portuguese and Spanish share the alphabet with English, so the words
+		// decide. Many translation packs write their language into the English
+		// files: a human translation is not English and must never go through an
+		// English model, whatever the target.
+		// (Portuguese players: only the Portuguese words count, as in 1.0.)
+		const bool portuguese = a_target == Lang::kPortugueseBR;
+		const int  latinHits = portuguese ? t.portugueseHits : t.latinHits;
+		if (latinHits > 0 && t.englishHits < 4 * latinHits) {
+			return {};
+		}
+		// A text with no English word of its own, shown among Portuguese or
+		// Spanish ones ("Arqueiro" in a translated menu), is taken as theirs.
+		const int contextLatin = portuguese ? a_context.portugueseHits : a_context.latinHits;
+		if (!portuguese && t.englishHits == 0 && contextLatin > 0 && a_context.englishHits < 4 * contextLatin) {
+			return {};
+		}
+
 		switch (a_target) {
 		case Lang::kRussian:
 			return "en-ru"sv;
@@ -370,23 +430,20 @@ namespace mcmat::text
 			return "en-ja"sv;
 		case Lang::kChinese:
 			return "en-zh"sv;
+		case Lang::kKorean:
+			return "en-ko"sv;
 		default:
 			break;
 		}
 
-		// Portuguese shares the alphabet with English, so the words decide. Many
-		// Brazilian translation packs write Portuguese into the English files:
-		// a human translation must never be run through the model again.
-		if (t.portugueseHits > 0 && t.englishHits < 4 * t.portugueseHits) {
-			return {};
-		}
+		const auto model = a_target == Lang::kSpanish ? "en-es"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
-			return "en-pt"sv;
+			return model;
 		}
 		// No evidence in the text itself: the company it keeps decides.
 		const bool contextIsEnglish = a_context.englishHits >= 3 && a_context.latinExtended == 0 &&
-		                              a_context.englishHits >= 4 * a_context.portugueseHits;
-		return contextIsEnglish ? "en-pt"sv : std::string_view{};
+		                              a_context.englishHits >= 4 * contextLatin;
+		return contextIsEnglish ? model : std::string_view{};
 	}
 
 	std::vector<Piece> Split(std::string_view a_text)
@@ -398,7 +455,7 @@ namespace mcmat::text
 				return;
 			}
 			const Tally t = Count(current);
-			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk > 0;
+			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul > 0;
 			pieces.push_back({ std::move(current), hasLetters });
 			current.clear();
 		};
@@ -610,7 +667,15 @@ namespace mcmat::text
 		static constexpr std::string_view ru[] = { "(перевод)", "Перевод", "(на английском)", "(англ.)" };
 		static constexpr std::string_view ja[] = { "(翻訳)", "翻訳", "(英語)", "（英語）" };
 		static constexpr std::string_view zh[] = { "(翻译)", "翻译", "(英文)", "（英文）", "(英语)", "（英语）" };
+		static constexpr std::string_view es[] = { "(Traducción)", "Traducción", "(en inglés)", "(En inglés)", "En inglés", "en inglés" };
+		static constexpr std::string_view ko[] = { "(번역)", "번역", "(영어)", "（영어）" };
 		switch (a_target) {
+		case Lang::kSpanish:
+			tails = es;
+			break;
+		case Lang::kKorean:
+			tails = ko;
+			break;
 		case Lang::kPortugueseBR:
 			tails = pt;
 			break;

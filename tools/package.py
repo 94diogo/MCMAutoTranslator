@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.0.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.1.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # file label, ini value, glossary column, model pairs
@@ -25,7 +25,9 @@ PACKAGES = [
     ("Russian", "RUSSIAN", "ru", ["en-ru"]),
     ("Japanese", "JAPANESE", "ja", ["en-ja"]),
     ("Chinese Simplified", "CHINESE", "zh", ["en-zh"]),
-    ("English", "ENGLISH", None, ["ru-en", "zh-en"]),
+    ("Spanish", "SPANISH", "es", ["en-es"]),
+    ("Korean", "KOREAN", "ko", ["en-ko"]),
+    ("English", "ENGLISH", None, ["ru-en", "zh-en", "ko-en"]),
 ]
 MODEL_FILES = ["model.bin", "vocab.src.spm", "vocab.trg.spm"]
 
@@ -49,8 +51,11 @@ def glossary(column: str) -> str:
         cells = line.split("\t")
         source, target = cells[0], cells[index]
         # The same label shows up as "General", "GENERAL" and "general".
+        # Spanish and Korean (new in 1.1) also pin a label that stays the same ("General"): the model
+        # alone may turn it into a phrase. The 1.0 languages keep their file as it was.
+        keep_same = column in ("es", "ko")
         for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
-            if s not in seen and s != t:
+            if s not in seen and (s != t or keep_same):
                 seen.add(s)
                 out.append(f"{escape(s)}\t{escape(t)}")
     return "\n".join(out) + "\n"

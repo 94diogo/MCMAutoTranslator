@@ -56,6 +56,10 @@ namespace mcmat::store
 				return "zh"sv;
 			case text::Lang::kEnglish:
 				return "en"sv;
+			case text::Lang::kSpanish:
+				return "es"sv;
+			case text::Lang::kKorean:
+				return "ko"sv;
 			default:
 				return "ptbr"sv;
 			}

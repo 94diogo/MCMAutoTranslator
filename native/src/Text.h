@@ -14,6 +14,8 @@ namespace mcmat::text
 		kJapanese,
 		kChinese,
 		kEnglish,
+		kSpanish,
+		kKorean,
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -24,9 +26,12 @@ namespace mcmat::text
 		int cyrillic = 0;
 		int kana = 0;
 		int cjk = 0;
+		int hangul = 0;
 		int words = 0;
 		int englishHits = 0;     // words from the English list
 		int portugueseHits = 0;  // words from the Portuguese list
+		int spanishHits = 0;     // words from the Spanish list
+		int latinHits = 0;       // words from either list, once each (not "tempo", "valor")
 
 		Tally& operator+=(const Tally& a_rhs);
 	};

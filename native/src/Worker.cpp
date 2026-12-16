@@ -69,6 +69,10 @@ namespace mcmat::worker
 				return "MCM 翻译完成: {}"sv;
 			case text::Lang::kEnglish:
 				return "MCM translation done: {} mods"sv;
+			case text::Lang::kSpanish:
+				return "Traducción de los MCM terminada: {} mods"sv;
+			case text::Lang::kKorean:
+				return "MCM 번역 완료: {}개 모드"sv;
 			default:
 				return "Tradução dos MCMs concluída: {} mods"sv;
 			}
@@ -85,6 +89,10 @@ namespace mcmat::worker
 				return "正在翻译MCM: {} / {}"sv;
 			case text::Lang::kEnglish:
 				return "Translating MCMs: {} of {} texts"sv;
+			case text::Lang::kSpanish:
+				return "Traduciendo MCM: {} de {} textos"sv;
+			case text::Lang::kKorean:
+				return "MCM 번역 중: {} / {}"sv;
 			default:
 				return "Traduzindo MCMs: {} de {} textos"sv;
 			}
@@ -101,6 +109,10 @@ namespace mcmat::worker
 				return "正在翻译MCM,游戏暂停时继续。"sv;
 			case text::Lang::kEnglish:
 				return "Translating MCMs. Continues while paused."sv;
+			case text::Lang::kSpanish:
+				return "Traduciendo MCM. Sigue con el juego en pausa."sv;
+			case text::Lang::kKorean:
+				return "MCM 번역 중. 일시 정지 중에 진행됩니다."sv;
 			default:
 				return "Traduzindo MCMs. Continua com o jogo pausado."sv;
 			}
@@ -146,8 +158,9 @@ namespace mcmat::worker
 
 		void Scan()
 		{
-			// The suffix changes when the reading itself changes, so an update reads the mods again.
-			const auto fingerprint = scan::Fingerprint(g_dataDir) + "-r5";
+			// The suffix changes when the reading itself changes, so an update reads the mods again
+			// (English: 1.1 reads Korean menus too; the other languages read as in 1.0).
+			const auto fingerprint = scan::Fingerprint(g_dataDir) + (store::Language() == text::Lang::kEnglish ? "-r5k" : "-r5");
 			if (fingerprint == store::ScanFingerprint()) {
 				spdlog::info("scan: nothing changed since the last one");
 				return;
