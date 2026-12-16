@@ -380,5 +380,47 @@
     "registryHashVerified": false
    }
   ]
+ },
+ "en-it": {
+  "variant": "base-memory",
+  "releaseStatus": "Release",
+  "files": [
+   {
+    "name": "model.bin",
+    "original": "model.enit.intgemm.alphas.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/model.enit.intgemm.alphas.bin.gz",
+    "downloadBytes": 23892889,
+    "bytes": 31561787,
+    "sha256": "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2",
+    "registryHashVerified": true
+   },
+   {
+    "name": "vocab.src.spm",
+    "original": "vocab.enit.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/vocab.enit.spm.gz",
+    "downloadBytes": 407598,
+    "bytes": 812724,
+    "sha256": "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5",
+    "registryHashVerified": false
+   },
+   {
+    "name": "vocab.trg.spm",
+    "original": "vocab.enit.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/vocab.enit.spm.gz",
+    "downloadBytes": 407598,
+    "bytes": 812724,
+    "sha256": "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5",
+    "registryHashVerified": false
+   },
+   {
+    "name": "lex.bin",
+    "original": "lex.50.50.enit.s2t.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/lex.50.50.enit.s2t.bin.gz",
+    "downloadBytes": 2209348,
+    "bytes": 4133192,
+    "sha256": "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93",
+    "registryHashVerified": false
+   }
+  ]
  }
 }

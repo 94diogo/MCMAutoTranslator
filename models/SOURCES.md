@@ -82,6 +82,19 @@ Variant: `base`, release status: `Release Desktop`. Unique files total: 64.5 MB 
 
 `vocab.src.spm` and `vocab.trg.spm` are the same shared vocabulary file, stored twice.
 
+## en-it
+
+Variant: `base-memory`, release status: `Release`. Unique files total: 34.8 MB uncompressed.
+
+| File | Original name | Bytes | Download bytes (.gz) | SHA-256 | URL |
+| --- | --- | ---: | ---: | --- | --- |
+| `en-it/model.bin` | `model.enit.intgemm.alphas.bin.gz` | 31561787 | 23892889 | `248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2` (matches registry hash) | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/model.enit.intgemm.alphas.bin.gz |
+| `en-it/vocab.src.spm` | `vocab.enit.spm.gz` | 812724 | 407598 | `3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/vocab.enit.spm.gz |
+| `en-it/vocab.trg.spm` | `vocab.enit.spm.gz` | 812724 | 407598 | `3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/vocab.enit.spm.gz |
+| `en-it/lex.bin` | `lex.50.50.enit.s2t.bin.gz` | 4133192 | 2209348 | `8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/lex.50.50.enit.s2t.bin.gz |
+
+`vocab.src.spm` and `vocab.trg.spm` are the same shared vocabulary file, stored twice.
+
 ## ru-en
 
 Variant: `base-memory`, release status: `Release`. Unique files total: 35.2 MB uncompressed.

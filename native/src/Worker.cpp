@@ -73,6 +73,8 @@ namespace mcmat::worker
 				return "Traducción de los MCM terminada: {} mods"sv;
 			case text::Lang::kKorean:
 				return "MCM 번역 완료: {}개 모드"sv;
+			case text::Lang::kItalian:
+				return "Traduzione degli MCM completata: {} mod"sv;
 			default:
 				return "Tradução dos MCMs concluída: {} mods"sv;
 			}
@@ -93,6 +95,8 @@ namespace mcmat::worker
 				return "Traduciendo MCM: {} de {} textos"sv;
 			case text::Lang::kKorean:
 				return "MCM 번역 중: {} / {}"sv;
+			case text::Lang::kItalian:
+				return "Traduzione MCM: {} su {} testi"sv;
 			default:
 				return "Traduzindo MCMs: {} de {} textos"sv;
 			}
@@ -113,6 +117,8 @@ namespace mcmat::worker
 				return "Traduciendo MCM. Sigue con el juego en pausa."sv;
 			case text::Lang::kKorean:
 				return "MCM 번역 중. 일시 정지 중에 진행됩니다."sv;
+			case text::Lang::kItalian:
+				return "Traduzione degli MCM in corso. Continua anche a gioco in pausa."sv;
 			default:
 				return "Traduzindo MCMs. Continua com o jogo pausado."sv;
 			}

@@ -13,7 +13,7 @@ and (re)writes <models_dir>/SOURCES.md with the exact URLs, sizes and SHA-256.
 import gzip, hashlib, json, os, sys, urllib.request
 
 REGISTRY = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"
-PAIRS = ["en-pt", "en-ru", "en-ja", "en-zh", "en-es", "en-ko", "ru-en", "zh-en", "ko-en"]
+PAIRS = ["en-pt", "en-ru", "en-ja", "en-zh", "en-es", "en-ko", "en-it", "ru-en", "zh-en", "ko-en"]
 
 
 def rank(m):

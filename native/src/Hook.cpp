@@ -327,6 +327,9 @@ namespace mcmat::hook
 				case text::Lang::kKorean:
 					format = "MCM Auto Translator: 번역 중(남은 항목 {}). 페이지를 다시 열면 반영됩니다."sv;
 					break;
+				case text::Lang::kItalian:
+					format = "MCM Auto Translator: mancano {} testi. Riapri la pagina per vedere la traduzione."sv;
+					break;
 				default:
 					format = "MCM Auto Translator: faltam {} textos. Reabra a página para ver a tradução."sv;
 					break;

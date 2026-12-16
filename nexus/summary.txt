@@ -1,1 +1,1 @@
-Translates the MCM of every mod into the language you play in. Automatic, offline, done once. Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean and English.
+Translates the MCM of every mod into the language you play in. Automatic, offline, done once. Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean, Italian and English.

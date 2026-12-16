@@ -136,6 +136,32 @@ namespace mcmat::text
 			return words;
 		}
 
+		const std::unordered_set<std::string_view>& ItalianWords()
+		{
+			// Italian players only: an Italian translation pack written into the English
+			// files must not go through the English model. Words that are not English
+			// words too, nor names or abbreviations English menus carry ("non", "per", "salute", "alla",
+			// "con", "solo", "ore", "il", "dal", "nel" stay out).
+			static const std::unordered_set<std::string_view> words{
+				"di", "della", "delle", "dello", "degli", "nella", "nelle", "sulla", "alle",
+				"agli", "dalla", "gli", "che", "sono", "questo", "questa", "questi", "queste", "quello",
+				"quella", "anche", "ogni", "piu", "meno", "tutti", "tutte", "attiva", "attivare",
+				"attivato", "attivata", "disattiva", "disattivare", "disattivato", "disattivata",
+				"abilita", "abilitare", "abilitato", "disabilita", "disabilitare", "disabilitato",
+				"mostra", "mostrare", "nascondi", "impostazioni", "impostazione", "predefinito", "tasto",
+				"tasti", "livello", "danno", "giocatore", "seguace", "seguaci", "oggetti",
+				"oggetto", "armi", "armatura", "incantesimo", "incantesimi", "nemico", "nemici",
+				"secondi", "minuti", "giorni", "nessuno", "nessuna", "acceso", "spento", "salva",
+				"salvare", "caricare", "rimuovi", "rimuovere", "aggiungi", "aggiungere", "nuovo",
+				"avviso", "attenzione", "puoi", "puo", "possono", "devono", "quantita", "velocita",
+				"distanza", "attuale", "massimo", "seleziona", "selezionare", "cambia", "cambiare",
+				"richiede", "altro", "altri", "pozione", "pozioni", "funzione", "vendita", "essere",
+				"viene", "vengono", "molto", "troppo", "dopo", "sinistra", "destra", "vigore",
+				"senza", "valore", "durata", "consente", "permette", "mentre",
+			};
+			return words;
+		}
+
 		// Folds an accented Latin letter to its base letter, lower case; 0 if not Latin.
 		char Fold(char32_t a_cp)
 		{
@@ -226,6 +252,7 @@ namespace mcmat::text
 		portugueseHits += a_rhs.portugueseHits;
 		spanishHits += a_rhs.spanishHits;
 		latinHits += a_rhs.latinHits;
+		italianHits += a_rhs.italianHits;
 		return *this;
 	}
 
@@ -263,6 +290,8 @@ namespace mcmat::text
 			// Once per word, and not the Portuguese words English uses too.
 			if (!prefix && (PortugueseWords().contains(word) || SpanishWords().contains(word)) && word != "tempo" && word != "valor") {
 				++tally.latinHits;
+			} else if (!prefix && ItalianWords().contains(word)) {
+				++tally.italianHits;  // added to latinHits for Italian players only
 			}
 			prefix = false;
 			word.clear();
@@ -412,13 +441,14 @@ namespace mcmat::text
 		// English model, whatever the target.
 		// (Portuguese players: only the Portuguese words count, as in 1.0.)
 		const bool portuguese = a_target == Lang::kPortugueseBR;
-		const int  latinHits = portuguese ? t.portugueseHits : t.latinHits;
+		const bool italian = a_target == Lang::kItalian;
+		const int  latinHits = portuguese ? t.portugueseHits : t.latinHits + (italian ? t.italianHits : 0);
 		if (latinHits > 0 && t.englishHits < 4 * latinHits) {
 			return {};
 		}
 		// A text with no English word of its own, shown among Portuguese or
 		// Spanish ones ("Arqueiro" in a translated menu), is taken as theirs.
-		const int contextLatin = portuguese ? a_context.portugueseHits : a_context.latinHits;
+		const int contextLatin = portuguese ? a_context.portugueseHits : a_context.latinHits + (italian ? a_context.italianHits : 0);
 		if (!portuguese && t.englishHits == 0 && contextLatin > 0 && a_context.englishHits < 4 * contextLatin) {
 			return {};
 		}
@@ -436,7 +466,7 @@ namespace mcmat::text
 			break;
 		}
 
-		const auto model = a_target == Lang::kSpanish ? "en-es"sv : "en-pt"sv;
+		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -669,12 +699,16 @@ namespace mcmat::text
 		static constexpr std::string_view zh[] = { "(翻译)", "翻译", "(英文)", "（英文）", "(英语)", "（英语）" };
 		static constexpr std::string_view es[] = { "(Traducción)", "Traducción", "(en inglés)", "(En inglés)", "En inglés", "en inglés" };
 		static constexpr std::string_view ko[] = { "(번역)", "번역", "(영어)", "（영어）" };
+		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
 		switch (a_target) {
 		case Lang::kSpanish:
 			tails = es;
 			break;
 		case Lang::kKorean:
 			tails = ko;
+			break;
+		case Lang::kItalian:
+			tails = it;
 			break;
 		case Lang::kPortugueseBR:
 			tails = pt;

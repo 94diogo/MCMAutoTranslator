@@ -132,7 +132,7 @@ Substitui o que as seções acima diziam sobre ganchos no motor.
 - **Duas fontes de texto.** (1) Leitura prévia: scripts `.pex` que descendem de `SKI_ConfigBase` (soltos e em BSA), `MCM/Config/*/config.json` e arquivos de tradução em inglês quando falta o da língua do jogo. (2) Aprendizado na tela: texto desconhecido visto num MCM entra na fila; texto com número não é aprendido.
 - **Quando traduz.** Uma thread em prioridade ociosa, só com o menu principal aberto ou o jogo pausado (nunca em tela de carregamento). Lotes de 12. Modelo sai da memória após 1 minuto parado.
 - **Onde guarda.** `Documentos\My Games\Skyrim Special Edition\SKSE\MCMAutoTranslator\` (`cache_`, `keys_`, `pending_`, `corrections_` + código da língua). Fora da pasta do mod para o Vortex não acusar mudança externa.
-- **Língua de destino.** Vem do `MCMAutoTranslator.ini` do pacote baixado (`Language=PTBR|RUSSIAN|JAPANESE|CHINESE|SPANISH|KOREAN|ENGLISH`), não do `sLanguage`.
+- **Língua de destino.** Vem do `MCMAutoTranslator.ini` do pacote baixado (`Language=PTBR|RUSSIAN|JAPANESE|CHINESE|SPANISH|KOREAN|ITALIAN|ENGLISH`), não do `sLanguage`.
 - **Pastas.** `native/` (plugin), `translator/` (motor), `models/` (modelos por par), `arte/`, `nexus/` (textos), `tools/` (build e pacote), `dist/` (zips).
 
 ## 1.1.0 (16/12)
@@ -142,3 +142,10 @@ Substitui o que as seções acima diziam sobre ganchos no motor.
 - Espanhol e coreano fixam no `corrections.txt` também os rótulos que ficam iguais ("General").
 - O pacote inglês relê os mods uma vez ao atualizar (sufixo `-r5k`) para pegar os menus em coreano; os outros mantêm `-r5`.
 - Publicado pela API com `tools/nexus_update.py` (envia tudo, publica, troca a descrição no fim; multipart acima de 100 MiB).
+
+## 1.2.0 (16/12)
+
+- Pacote novo: italiano (`en-it`, modelo do Firefox Translations, 31561787 bytes; INI `Language=ITALIAN`; arquivos `*_it`).
+- Só para o italiano: palavras italianas (`ItalianWords`, contadas em `Tally::italianHits` só quando a palavra não está nas listas de português e espanhol) entram junto com `latinHits`, para um pacote de tradução italiano escrito nos arquivos em inglês não passar pelo modelo. Os outros idiomas não usam `italianHits`: fila e cache de espanhol e português iguais à 1.1.0 no teste offline.
+- O italiano também fixa no `corrections.txt` os rótulos que ficam iguais ("No").
+- `it-en` (menus italianos no pacote inglês) ficou de fora: menus de mod em italiano são raros e o italiano divide o alfabeto com o inglês.
