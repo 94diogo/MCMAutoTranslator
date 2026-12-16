@@ -514,14 +514,18 @@ namespace mcmat::store
 		auto&            s = S();
 		std::vector<Job> jobs;
 		std::scoped_lock lock(s.queueLock);
-		while (!s.queue.empty() && jobs.size() < a_max) {
-			// One model per batch: the caller loads one model at a time.
-			if (!jobs.empty() && s.queue.front().model != jobs.front().model) {
-				break;
+		// One model per batch: the caller loads one model at a time. Since 1.3 the
+		// texts of other models (routes) sit between them; they are skipped, not a
+		// stop, so the batches stay as full as before (the model's wording depends
+		// on its batch).
+		for (auto it = s.queue.begin(); it != s.queue.end() && jobs.size() < a_max;) {
+			if (!jobs.empty() && it->model != jobs.front().model) {
+				++it;
+				continue;
 			}
-			s.inFlight.insert_or_assign(s.queue.front().text, s.queue.front());
-			jobs.push_back(std::move(s.queue.front()));
-			s.queue.pop_front();
+			s.inFlight.insert_or_assign(it->text, *it);
+			jobs.push_back(std::move(*it));
+			it = s.queue.erase(it);
 		}
 		return jobs;
 	}

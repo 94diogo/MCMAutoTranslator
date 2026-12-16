@@ -2,7 +2,9 @@
 
 #include "Text.h"
 
+#include <optional>
 #include <span>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace mcmat::text
@@ -253,6 +255,16 @@ namespace mcmat::text
 		spanishHits += a_rhs.spanishHits;
 		latinHits += a_rhs.latinHits;
 		italianHits += a_rhs.italianHits;
+		ptOnly += a_rhs.ptOnly;
+		esOnly += a_rhs.esOnly;
+		itOnly += a_rhs.itOnly;
+		ptMarks += a_rhs.ptMarks;
+		esMarks += a_rhs.esMarks;
+		itMarks += a_rhs.itMarks;
+		kanaOnly += a_rhs.kanaOnly;
+		zhMarks += a_rhs.zhMarks;
+		jaMarks += a_rhs.jaMarks;
+		tradMarks += a_rhs.tradMarks;
 		return *this;
 	}
 
@@ -293,6 +305,25 @@ namespace mcmat::text
 			} else if (!prefix && ItalianWords().contains(word)) {
 				++tally.italianHits;  // added to latinHits for Italian players only
 			}
+			// Words the three languages share in fact, though only one list has them
+			// ("sempre", "salvar", "guardar"), and "ja" from names like Ja'Kha'jay.
+			static const std::unordered_set<std::string> shared{ "tempo", "valor", "usa", "da", "nos", "dos", "vida", "carga", "peso",
+				"bolsa", "salvar", "definir", "alterar", "deve", "sempre", "classe", "sua", "estas", "guardar", "apagado", "ajustes",
+				"eliminar", "acceso", "cambia", "salva", "ja", "habilidades" };
+			// Common words one language alone writes, beside the lists (for this count only).
+			static const std::unordered_set<std::string> ptMore{ "ele", "eles", "ela", "elas", "esses", "essas", "isso", "nao", "voce",
+				"seu", "seus", "ficam", "fica", "muito", "depois", "entao", "ainda", "sem" };
+			static const std::unordered_set<std::string> esMore{ "pero", "usted", "puede", "muy", "ahora", "cuando", "despues", "hay", "ese" };
+			static const std::unordered_set<std::string> itMore{ "gli", "della", "degli", "delle", "questo", "questa", "sono", "anche", "molto",
+				"dopo" };
+			if (!prefix && !shared.contains(word)) {
+				const bool pt = PortugueseWords().contains(word) || ptMore.contains(word);
+				const bool es = SpanishWords().contains(word) || esMore.contains(word);
+				const bool it = ItalianWords().contains(word) || itMore.contains(word);
+				tally.ptOnly += pt && !es && !it;
+				tally.esOnly += es && !pt && !it;
+				tally.itOnly += it && !pt && !es;
+			}
 			prefix = false;
 			word.clear();
 		};
@@ -317,6 +348,14 @@ namespace mcmat::text
 				continue;  // tag names and attributes are not text
 			}
 			if (const char folded = Fold(cp); folded != 0) {
+				static constexpr std::u32string_view ptOwn = U"ãõçêâôÃÕÇÊÂÔ", itOwn = U"èìòùÈÌÒÙ";
+				if (ptOwn.find(cp) != std::u32string_view::npos) {
+					++tally.ptMarks;
+				} else if (cp == U'ñ' || cp == U'Ñ') {
+					++tally.esMarks;
+				} else if (itOwn.find(cp) != std::u32string_view::npos) {
+					++tally.itMarks;
+				}
 				word += folded;
 				if (IsAsciiLetter(cp)) {
 					++tally.asciiLetters;
@@ -327,12 +366,32 @@ namespace mcmat::text
 			}
 			prefix = !word.empty() && cp == U'-' && pos < a_text.size() && IsAsciiLetter(static_cast<unsigned char>(a_text[pos]));
 			flush();
+			if (cp == U'¿' || cp == U'¡') {
+				++tally.esMarks;
+			}
 			if (cp >= 0x0400 && cp <= 0x052F) {
 				++tally.cyrillic;
 			} else if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) {
 				++tally.kana;
+				if (cp != 0x30FB && cp != 0x30FC) {
+					++tally.kanaOnly;
+				}
 			} else if ((cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF)) {
 				++tally.cjk;
+				// Menu characters only Simplified Chinese writes, the Japanese forms
+				// Chinese writes otherwise, and traditional forms.
+				static constexpr std::u32string_view zh = U"们这个说时启敌设认让给还进发开关动务级战击伤杀显选择项键钮页难话语种类态应单图标颜输减护剑药锻炼钱财经验专长队从";
+				static constexpr std::u32string_view trad = U"這們說關戰鬥擊顯擇應單圖顏劍藥經驗專從樣氣變讓發啟寶錢鍊會隨";
+				static constexpr std::u32string_view ja = U"関戦闘撃顕択応単図顔剣薬錬経験専従効様気変";
+				if (zh.find(cp) != std::u32string_view::npos) {
+					++tally.zhMarks;
+				}
+				if (ja.find(cp) != std::u32string_view::npos) {
+					++tally.jaMarks;
+				}
+				if (trad.find(cp) != std::u32string_view::npos) {
+					++tally.tradMarks;
+				}
 			} else if ((cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x3130 && cp <= 0x318F)) {
 				++tally.hangul;
 			}
@@ -352,7 +411,9 @@ namespace mcmat::text
 		return lower;
 	}
 
-	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
+	// The 1.2 decision, unchanged: English text to the player's language (and, for
+	// English players, Russian, Chinese and Korean to English).
+	std::string_view PickFromEnglish(std::string_view a_text, Lang a_target, const Tally& a_context)
 	{
 		if (a_text.size() > 1500 || !ValidUtf8(a_text)) {
 			return {};
@@ -474,6 +535,175 @@ namespace mcmat::text
 		const bool contextIsEnglish = a_context.englishHits >= 3 && a_context.latinExtended == 0 &&
 		                              a_context.englishHits >= 4 * contextLatin;
 		return contextIsEnglish ? model : std::string_view{};
+	}
+
+	namespace
+	{
+		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
+			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian };
+
+		std::string_view ModelCode(Lang a_lang)
+		{
+			switch (a_lang) {
+			case Lang::kRussian:
+				return "ru"sv;
+			case Lang::kJapanese:
+				return "ja"sv;
+			case Lang::kChinese:
+				return "zh"sv;
+			case Lang::kEnglish:
+				return "en"sv;
+			case Lang::kSpanish:
+				return "es"sv;
+			case Lang::kKorean:
+				return "ko"sv;
+			case Lang::kItalian:
+				return "it"sv;
+			default:
+				return "pt"sv;
+			}
+		}
+
+		// "ko-en" for English players, "ko-en+en-pt" for the others. Built once,
+		// so the views stay valid.
+		std::string_view Route(Lang a_source, Lang a_target)
+		{
+			static const auto routes = []() {
+				std::unordered_map<int, std::string> out;
+				for (const auto src : kAll) {
+					for (const auto trg : kAll) {
+						if (src == trg || src == Lang::kEnglish) {
+							continue;
+						}
+						std::string route = std::format("{}-en", ModelCode(src));
+						if (trg != Lang::kEnglish) {
+							route += std::format("+en-{}", ModelCode(trg));
+						}
+						out.emplace(static_cast<int>(src) * 16 + static_cast<int>(trg), std::move(route));
+					}
+				}
+				return out;
+			}();
+			const auto it = routes.find(static_cast<int>(a_source) * 16 + static_cast<int>(a_target));
+			return it == routes.end() ? std::string_view{} : std::string_view(it->second);
+		}
+
+		// Portuguese, Spanish or Italian, when the words say so clearly; English or
+		// unclear gives nothing.
+		std::optional<Lang> LatinLanguage(const Tally& a_t)
+		{
+			const int foreign = a_t.latinHits + a_t.italianHits;
+			if (foreign == 0 || a_t.englishHits >= 4 * foreign) {
+				return std::nullopt;
+			}
+			const int pt = a_t.ptOnly + a_t.ptMarks;
+			const int es = a_t.esOnly + a_t.esMarks;
+			const int it = a_t.itOnly + a_t.itMarks;
+			// A clear win only: two signs more than the next language.
+			const auto wins = [](int a_win, int a_other1, int a_other2) { return a_win >= std::max(a_other1, a_other2) + 2; };
+			if (wins(pt, es, it)) {
+				return Lang::kPortugueseBR;
+			}
+			if (wins(es, pt, it)) {
+				return Lang::kSpanish;
+			}
+			if (wins(it, pt, es)) {
+				return Lang::kItalian;
+			}
+			return std::nullopt;
+		}
+
+		std::optional<Lang> SourceLanguage(std::string_view a_text, const Tally& t, const Tally& a_context, Lang a_target)
+		{
+			// Japanese never writes the simplified forms: "显示の伤害" is Chinese with a
+			// stray の, left as it is.
+			// For Chinese players one kana is not enough ("魔法の力" in a title).
+			if (t.kanaOnly > 0 && t.cyrillic == 0 && t.hangul == 0) {
+				if (t.zhMarks > 0 || (a_target == Lang::kChinese && t.kanaOnly < 2)) {
+					return std::nullopt;
+				}
+				return Lang::kJapanese;
+			}
+			// Korean may carry a few Chinese characters (hanja) among the hangul.
+			if (t.hangul >= 2 && t.cyrillic == 0 && t.kana == 0 && t.hangul > t.cjk) {
+				return Lang::kKorean;
+			}
+			if (t.cyrillic >= 2 && t.cjk == 0 && t.hangul == 0 && t.kana == 0) {
+				return Lang::kRussian;
+			}
+			if (t.cjk >= 2 && t.cyrillic == 0 && t.hangul == 0 && t.kanaOnly == 0) {
+				// Kanji alone: the forms only one of the two languages writes decide,
+				// then the page (kana around it is Japanese). Traditional Chinese is
+				// left as it is: the Chinese model reads simplified only.
+				if (t.tradMarks > 0) {
+					return std::nullopt;
+				}
+				if (t.zhMarks != t.jaMarks) {
+					return t.zhMarks > t.jaMarks ? Lang::kChinese : Lang::kJapanese;
+				}
+				// Japanese and Chinese players: kanji they can read may be their own
+				// language; only the text itself may say otherwise.
+				if (a_target == Lang::kJapanese || a_target == Lang::kChinese) {
+					return std::nullopt;
+				}
+				if (a_context.zhMarks != a_context.jaMarks) {
+					return a_context.zhMarks > a_context.jaMarks ? Lang::kChinese : Lang::kJapanese;
+				}
+				return a_context.kanaOnly > 0 ? Lang::kJapanese : Lang::kChinese;
+			}
+			// One Latin word alone is not judged (names, words the languages share);
+			// the word list covers the labels.
+			if (t.cyrillic > 0 || t.cjk > 0 || t.hangul > 0 || t.asciiLetters + t.latinExtended < 2 || t.words < 2) {
+				return std::nullopt;
+			}
+			// A word only the player's language uses: the text is (partly) theirs already.
+			if ((a_target == Lang::kPortugueseBR && t.ptOnly + t.ptMarks > 0) || (a_target == Lang::kSpanish && t.esOnly + t.esMarks > 0) ||
+				(a_target == Lang::kItalian && t.itOnly + t.itMarks > 0)) {
+				return std::nullopt;
+			}
+			// A file name ("Creatures.xml") is not text.
+			const std::string_view core = Trim(a_text);
+			for (const auto ext : { ".xml"sv, ".json"sv, ".ini"sv, ".esp"sv, ".esm"sv, ".esl"sv, ".dll"sv, ".txt"sv, ".swf"sv }) {
+				if (core.size() > ext.size() && LowerAscii(core.substr(core.size() - ext.size())) == ext) {
+					return std::nullopt;
+				}
+			}
+			if (const auto own = LatinLanguage(t)) {
+				return own;
+			}
+			// No word of any list ("Arqueiro forte"): the page decides, for a phrase only
+			// (two words are often a name).
+			// Not for English players: an English phrase with no listed word ("Iron Sword")
+			// must stay English.
+			if (a_target != Lang::kEnglish && t.englishHits == 0 && t.latinHits + t.italianHits == 0 && t.words >= 3) {
+				return LatinLanguage(a_context);
+			}
+			return std::nullopt;
+		}
+	}
+
+	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
+	{
+		if (const auto model = PickFromEnglish(a_text, a_target, a_context); !model.empty()) {
+			return model;
+		}
+		if (a_text.size() > 1500 || !ValidUtf8(a_text)) {
+			return {};
+		}
+		const auto source = SourceLanguage(a_text, Count(a_text), a_context, a_target);
+		if (!source || *source == a_target) {
+			return {};  // the player's own language, or not sure
+		}
+		return Route(*source, a_target);
+	}
+
+	std::pair<std::string_view, std::string_view> SplitRoute(std::string_view a_route)
+	{
+		const auto plus = a_route.find('+');
+		if (plus == std::string_view::npos) {
+			return { a_route, {} };
+		}
+		return { a_route.substr(0, plus), a_route.substr(plus + 1) };
 	}
 
 	std::vector<Piece> Split(std::string_view a_text)

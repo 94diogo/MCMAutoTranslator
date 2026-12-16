@@ -16,20 +16,40 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.2.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.3.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
+
+# Since 1.3 every package reads the other seven languages through English: its own model
+# (English -> its language) and the models of the other languages into English.
+SOURCES = ["ru", "zh", "ko", "ja", "es", "pt", "it"]
+
+
+def pairs(code: str) -> list:
+    own = [] if code == "en" else [f"en-{code}"]
+    return own + [f"{src}-en" for src in SOURCES if src != code]
+
 
 # file label, ini value, glossary column, model pairs
 PACKAGES = [
-    ("Portugues BR", "PTBR", "pt", ["en-pt"]),
-    ("Russian", "RUSSIAN", "ru", ["en-ru"]),
-    ("Japanese", "JAPANESE", "ja", ["en-ja"]),
-    ("Chinese Simplified", "CHINESE", "zh", ["en-zh"]),
-    ("Spanish", "SPANISH", "es", ["en-es"]),
-    ("Korean", "KOREAN", "ko", ["en-ko"]),
-    ("Italian", "ITALIAN", "it", ["en-it"]),
-    ("English", "ENGLISH", None, ["ru-en", "zh-en", "ko-en"]),
+    ("Portugues BR", "PTBR", "pt", pairs("pt")),
+    ("Russian", "RUSSIAN", "ru", pairs("ru")),
+    ("Japanese", "JAPANESE", "ja", pairs("ja")),
+    ("Chinese Simplified", "CHINESE", "zh", pairs("zh")),
+    ("Spanish", "SPANISH", "es", pairs("es")),
+    ("Korean", "KOREAN", "ko", pairs("ko")),
+    ("Italian", "ITALIAN", "it", pairs("it")),
+    ("English", "ENGLISH", "en", pairs("en")),
 ]
+# Labels of other languages that are also English words with another meaning ("Ore" is Italian
+# for hours): pinning them would change English menus.
+ENGLISH_LOOKALIKES = {"base", "salute", "ore", "vigor", "valor", "principal", "sim", "su", "alto", "tempo", "mai",
+                      "controller", "idioma", "medio", "sons", "anterior", "facile", "basso", "tutti", "peso"}
+LATIN = {"pt", "es", "it"}
+LATIN_ONLY = {"pt": "ãõ", "es": "ñ¿¡", "it": ""}
+CJK = {"ja", "zh"}
+# Kana, and the Japanese forms Chinese writes otherwise; the simplified forms Japanese does not use.
+CJK_ONLY = {"ja": "".join(chr(c) for c in range(0x3041, 0x30FB)) + "関戦闘撃顕択応単図顔剣薬錬経験専従効様気変",
+            "zh": "们这个说时启敌设认让给还进发开关动务级战击伤杀显选择项键钮页难话语种类态应单图标颜输减护剑药锻炼钱财经验专长队从"}
 MODEL_FILES = ["model.bin", "vocab.src.spm", "vocab.trg.spm"]
 
 
@@ -45,20 +65,57 @@ def glossary(column: str) -> str:
            "# A single word gives a translator no context, so these are fixed.",
            "# Do not edit: this file is replaced on update. Your own corrections go in",
            "# Documents\\My Games\\Skyrim Special Edition\\SKSE\\MCMAutoTranslator\\"]
+    rows = [line.split("\t") for line in lines[1:] if line.strip()]
     seen = set()
-    for line in lines[1:]:
-        if not line.strip():
+    if column != "en":
+        for cells in rows:
+            source, target = cells[0], cells[index]
+            # The same label shows up as "General", "GENERAL" and "general".
+            # Spanish, Korean (new in 1.1) and Italian (1.2) also pin a label that stays the same ("No"):
+            # the model alone may turn it into a phrase. The 1.0 languages keep these lines as they were.
+            keep_same = column in ("es", "ko", "it")
+            for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
+                if s not in seen and (s != t or keep_same):
+                    seen.add(s)
+                    out.append(f"{escape(s)}\t{escape(t)}")
+    # Since 1.3 the same labels in the other languages go straight to this one, without the
+    # two steps through English. The English lines above come first and win. A key is left out
+    # when it could be a word of this language or of English: then it would change a menu that
+    # needs no change (values also count as our own output and are never translated again).
+    english = {cells[0].lower() for cells in rows}
+    own = {cells[index].lower() for cells in rows} if column != "en" else set()
+    same_as_english = {cells[0].lower() for cells in rows if cells[0] == cells[index]} if column != "en" else set()
+    targets: dict[str, set[str]] = {}
+    for c, name in enumerate(header):
+        if name not in ("en", column):
+            for cells in rows:
+                targets.setdefault(cells[c].lower(), set()).add(cells[index].lower())
+
+    def allowed(key: str, source_lang: str) -> bool:
+        k = key.lower()
+        if k in english or k in ENGLISH_LOOKALIKES or k in own or len(targets.get(k, ())) > 1:
+            return False
+        if column in LATIN and source_lang in LATIN:
+            # Portuguese, Spanish and Italian share many words ("Salvar", "Guardar"): only a
+            # spelling one of them alone uses.
+            return any(ch in LATIN_ONLY[source_lang] for ch in k)
+        if column in CJK and source_lang in CJK:
+            # Kanji are shared too: only a form the other language alone writes.
+            return any(ch in CJK_ONLY[source_lang] for ch in key)
+        return True
+
+    for c, name in enumerate(header):
+        if name in ("en", column):
             continue
-        cells = line.split("\t")
-        source, target = cells[0], cells[index]
-        # The same label shows up as "General", "GENERAL" and "general".
-        # Spanish, Korean (new in 1.1) and Italian (1.2) also pin a label that stays the same ("No"):
-        # the model alone may turn it into a phrase. The 1.0 languages keep their file as it was.
-        keep_same = column in ("es", "ko", "it")
-        for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
-            if s not in seen and (s != t or keep_same):
-                seen.add(s)
-                out.append(f"{escape(s)}\t{escape(t)}")
+        for cells in rows:
+            source, target = cells[c], cells[index]
+            if target.lower() in same_as_english or not allowed(source, name):
+                continue
+            for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
+                if s not in seen:
+                    seen.add(s)
+                    if s != t:
+                        out.append(f"{escape(s)}\t{escape(t)}")
     return "\n".join(out) + "\n"
 
 
@@ -133,10 +190,10 @@ def main() -> None:
         shutil.copy2(plugin, plugins / "MCMAutoTranslator.dll")
         (plugins / "MCMAutoTranslator.ini").write_text(
             "; MCM Auto Translator\n; The language this download translates into. Do not change it:\n"
-            "; each language has its own download with its own language model.\n"
+            "; each language has its own download.\n"
             f"[General]\nLanguage={ini}\n", encoding="utf-8", newline="\r\n")
         shutil.copy2(engine, mod / "mcmat_translator.dll")
-        if column:
+        if column:  # every package since 1.3
             (mod / "corrections.txt").write_text(glossary(column), encoding="utf-8", newline="\n")
         for pair in pairs:
             (mod / "models" / pair).mkdir(parents=True)

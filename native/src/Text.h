@@ -34,6 +34,17 @@ namespace mcmat::text
 		int spanishHits = 0;     // words from the Spanish list
 		int latinHits = 0;       // words from either list, once each (not "tempo", "valor")
 		int italianHits = 0;     // words only the Italian list has (Italian players)
+		// Telling the three apart (1.3): words of one list only, and letters only one of them writes.
+		int ptOnly = 0;          // Portuguese-list words in neither the Spanish nor the Italian list
+		int esOnly = 0;
+		int itOnly = 0;
+		int ptMarks = 0;         // ã õ ç ê â ô
+		int esMarks = 0;         // ñ ¿ ¡
+		int itMarks = 0;         // è ì ò ù
+		int kanaOnly = 0;        // kana without the marks Chinese uses too (・ ー)
+		int zhMarks = 0;         // simplified characters Japanese does not write (这 们 设 开)
+		int tradMarks = 0;       // traditional Chinese forms (這 們 說): no model for them
+		int jaMarks = 0;         // Japanese forms Chinese writes otherwise (関 戦 図 薬)
 
 		Tally& operator+=(const Tally& a_rhs);
 	};
@@ -45,7 +56,13 @@ namespace mcmat::text
 	// a_target, or empty when the text must be left alone. a_context is the tally
 	// of the texts shown together with it (same page, same script): it settles
 	// short texts that carry no evidence of their own. When in doubt: empty.
+	// Since 1.3 a text in another of the supported languages goes through English:
+	// "ko-en+en-pt" (two models, one after the other). Texts the English path takes
+	// are decided exactly as in 1.2; the other languages only fill what it leaves.
 	[[nodiscard]] std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context);
+
+	// The two models of a route ("ko-en+en-pt"), or the model and an empty second.
+	[[nodiscard]] std::pair<std::string_view, std::string_view> SplitRoute(std::string_view a_route);
 
 	// Text between tags and line breaks, to translate piece by piece.
 	struct Piece

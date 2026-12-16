@@ -29,6 +29,8 @@ namespace mcmat::engine
 			std::unordered_map<std::string, Model*>  models;
 			std::unordered_set<std::string>          broken;  // do not retry this session
 			std::unordered_map<std::string, int>     failures;  // failed calls in a row, per model
+			std::unordered_map<std::string, std::uint64_t> lastUse;  // for the memory cap
+			std::uint64_t                            uses = 0;
 		};
 
 		State& S()
@@ -81,7 +83,8 @@ namespace mcmat::engine
 				{ "en-pt", 31561787 }, { "en-ru", 42992955 }, { "en-ja", 43849787 },
 				{ "en-zh", 43849787 }, { "ru-en", 31561787 }, { "zh-en", 59504955 },
 				{ "en-es", 31561787 }, { "en-ko", 59504955 }, { "ko-en", 59504955 },
-				{ "en-it", 31561787 },
+				{ "en-it", 31561787 }, { "ja-en", 59504955 }, { "es-en", 31561787 }, { "pt-en", 31561787 },
+				{ "it-en", 31561787 },
 			};
 			for (const auto& [name, size] : sizes) {
 				if (name == a_name) {
@@ -114,6 +117,19 @@ namespace mcmat::engine
 				s.broken.insert(a_name);
 				spdlog::error("engine: model {} is damaged (reinstall the mod)", a_name);
 				return nullptr;
+			}
+			// Two models per route at most are in use at a time: past three loaded,
+			// the one unused the longest goes.
+			while (s.models.size() >= 3) {
+				auto oldest = s.models.begin();
+				for (auto it = s.models.begin(); it != s.models.end(); ++it) {
+					if (s.lastUse[it->first] < s.lastUse[oldest->first]) {
+						oldest = it;
+					}
+				}
+				s.unload(oldest->second);
+				spdlog::info("engine: model {} released", oldest->first);
+				s.models.erase(oldest);
 			}
 			const auto modelPath = Utf8(model), srcPath = Utf8(vocabSrc), trgPath = Utf8(vocabTrg);
 
@@ -149,6 +165,7 @@ namespace mcmat::engine
 		if (!model) {
 			return Result::kUnavailable;
 		}
+		S().lastUse[name] = ++S().uses;
 
 		std::vector<const char*> inputs;
 		inputs.reserve(a_in.size());

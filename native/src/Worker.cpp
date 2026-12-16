@@ -165,8 +165,8 @@ namespace mcmat::worker
 		void Scan()
 		{
 			// The suffix changes when the reading itself changes, so an update reads the mods again
-			// (English: 1.1 reads Korean menus too; the other languages read as in 1.0).
-			const auto fingerprint = scan::Fingerprint(g_dataDir) + (store::Language() == text::Lang::kEnglish ? "-r5k" : "-r5");
+			// (1.3: every language reads the other seven too).
+			const auto fingerprint = scan::Fingerprint(g_dataDir) + "-r6";
 			if (fingerprint == store::ScanFingerprint()) {
 				spdlog::info("scan: nothing changed since the last one");
 				return;

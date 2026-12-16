@@ -51,9 +51,53 @@ namespace mcmat::pipeline
 		}
 
 		std::vector<std::string> answers;
-		auto                     state = engine::Translate(a_jobs.front().model, inputs, answers);
+		std::vector<std::string> englishAnswers;  // the first step of a route, for the PT game terms
+		const auto [first, second] = text::SplitRoute(a_jobs.front().model);
+		auto                     state = engine::Translate(first, inputs, answers);
 		if (state == engine::Result::kOk && answers.size() != inputs.size()) {
 			state = engine::Result::kFailed;
+		}
+		// The models new in 1.3 that go straight to English: an answer still in a
+		// script that is not English is an echo (1.2's ru/zh/ko-en are left as they were).
+		if (state == engine::Result::kOk && second.empty() &&
+			(first == "ja-en" || first == "es-en" || first == "pt-en" || first == "it-en")) {
+			for (auto& answer : answers) {
+				const auto echo = text::Count(answer);
+				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul > 0) {
+					answer.clear();
+				}
+			}
+		}
+		// Another language than English goes through English: the English answers
+		// are translated again. An empty answer stays empty (that text is left as is).
+		if (state == engine::Result::kOk && !second.empty()) {
+			std::vector<std::string> english;
+			std::vector<std::size_t> at;
+			for (std::size_t i = 0; i < answers.size(); ++i) {
+				// An answer still in the source's script is an echo, not English.
+				const auto echo = text::Count(answers[i]);
+				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul > 0) {
+					answers[i].clear();
+				}
+				if (!text::Trim(answers[i]).empty()) {
+					english.emplace_back(text::Trim(answers[i]));
+					at.push_back(i);
+				}
+			}
+			std::vector<std::string> targetAnswers;
+			state = engine::Translate(second, english, targetAnswers);
+			if (state == engine::Result::kOk && targetAnswers.size() != english.size()) {
+				state = engine::Result::kFailed;
+			}
+			if (state == engine::Result::kOk) {
+				englishAnswers = answers;
+				for (auto& answer : answers) {
+					answer.clear();
+				}
+				for (std::size_t k = 0; k < at.size(); ++k) {
+					answers[at[k]] = std::move(targetAnswers[k]);
+				}
+			}
 		}
 		const bool ok = state == engine::Result::kOk;
 
@@ -62,13 +106,19 @@ namespace mcmat::pipeline
 			const auto& source = a_jobs[i].text;
 			std::string result;
 			if (ok) {
+				const std::size_t start = next;
 				result = text::StripModelNoise(source, Assemble(pieces[i], answers, next), store::Language());
 				// One word alone: the model sometimes answers "Category: X" or a
 				// sentence. Only a short answer is taken, with the capital kept.
-				// (Same texts as the one-word rule of PickModel; not Chinese or
-				// Russian sources, which have no spaces to count.)
-				bool oneWordBad = false;
-				if (!result.empty() && store::Language() != text::Lang::kEnglish && text::Count(source).words < 2 &&
+				bool        oneWordBad = false;
+				const auto  sourceTally = text::Count(source);
+				const bool  latinSource = sourceTally.cyrillic + sourceTally.kana + sourceTally.cjk + sourceTally.hangul == 0;
+				// Russian and CJK words are not counted: one word there is no space, and
+				// for CJK at most four characters.
+				const bool  oneWord = latinSource ? sourceTally.words < 2 :
+				                                    text::Trim(source).find(' ') == std::string_view::npos &&
+				                                        (sourceTally.cyrillic > 0 || sourceTally.kana + sourceTally.cjk + sourceTally.hangul <= 4);
+				if (!result.empty() && store::Language() != text::Lang::kEnglish && oneWord &&
 					source.find(':') == std::string::npos && source.find('<') == std::string::npos) {
 					if (const auto colon = result.find(": "); colon != std::string::npos) {
 						result.erase(0, colon + 2);
@@ -78,6 +128,23 @@ namespace mcmat::pipeline
 						result[0] = static_cast<char>(result[0] - 32);
 					}
 				}
+				// A label without a full stop gets none from the second step either.
+				if (!second.empty() && !result.empty()) {
+					const auto src = text::Trim(source);
+					const bool srcStop = src.ends_with('.') || src.ends_with("\xE3\x80\x82");
+					if (!srcStop && result.ends_with('.') && !result.ends_with("..")) {
+						result.pop_back();
+					} else if (!srcStop && result.ends_with("\xE3\x80\x82")) {
+						result.resize(result.size() - 3);
+					}
+					result = std::string(text::Trim(result));
+				}
+				// Only punctuation left ("ㅋㅋㅋ" -> ". . ."): no translation.
+				if (const auto kept = text::Count(result); !result.empty() &&
+					kept.asciiLetters + kept.latinExtended + kept.cyrillic + kept.kana + kept.cjk + kept.hangul == 0 &&
+					sourceTally.asciiLetters + sourceTally.latinExtended + sourceTally.cyrillic + sourceTally.kana + sourceTally.cjk + sourceTally.hangul > 0) {
+					result.clear();
+				}
 				// Judged on the text that will be kept.
 				const bool sane = !result.empty() && text::ValidUtf8(result) && result.size() <= source.size() * 4 + 40 &&
 				                  text::TokensKept(source, result);
@@ -86,7 +153,10 @@ namespace mcmat::pipeline
 				if (!sane || echoed || oneWordBad) {
 					result.clear();
 				} else if (store::Language() == text::Lang::kPortugueseBR) {
-					result = text::GameTermsPt(source, text::ToBrazilian(std::move(result)));
+					// Through English: the English step tells which game term it was.
+					std::size_t at = start;
+					const auto  english = englishAnswers.empty() ? std::string{} : Assemble(pieces[i], englishAnswers, at);
+					result = text::GameTermsPt(english.empty() ? std::string_view(source) : std::string_view(english), text::ToBrazilian(std::move(result)));
 				}
 			}
 			if (!ok) {
