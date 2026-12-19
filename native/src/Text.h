@@ -18,6 +18,7 @@ namespace mcmat::text
 		kKorean,
 		kItalian,
 		kGerman,
+		kFrench,
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -50,6 +51,13 @@ namespace mcmat::text
 		int deShared = 0;        // "der": German, but also Portuguese ("se der"); adds to German only
 		int deWeak = 0;          // von, pro, mit, im...: German players only, against the English list
 		int deIt = 0;            // "alle": German, but counted as an Italian sign
+		int frenchHits = 0;      // words only the French list has (1.5)
+		int frOnly = 0;          // French-list words and a few short ones ("les", "des") in no other list
+		int frMarks = 0;         // œ î û ë ï ÿ
+		int frShared = 0;        // ç ê â ô è ù: French, but also Portuguese or Italian signs
+		int frWeak = 0;          // du, et, il, qui, est...: French players only, against the English list
+		int frLines = 0;         // texts with a word of the French list (summed over a page)
+		int frElision = 0;       // l', d', qu', n'... before a letter (also counted in frOnly)
 		int kanaOnly = 0;        // kana without the marks Chinese uses too (・ ー)
 		int zhMarks = 0;         // simplified characters Japanese does not write (这 们 设 开)
 		int tradMarks = 0;       // traditional Chinese forms (這 們 說): no model for them

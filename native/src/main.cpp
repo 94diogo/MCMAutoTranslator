@@ -10,7 +10,7 @@
 
 namespace
 {
-	constexpr auto kVersion = "1.4.0"sv;
+	constexpr auto kVersion = "1.5.0"sv;
 
 	void InitLog()
 	{
@@ -75,6 +75,9 @@ namespace
 		}
 		if (language == L"GERMAN") {
 			return Lang::kGerman;
+		}
+		if (language == L"FRENCH") {
+			return Lang::kFrench;
 		}
 		return std::nullopt;
 	}

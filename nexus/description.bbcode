@@ -26,11 +26,12 @@ Download the file of the language you play in. Only one.
 [*][b]한국어[/b]
 [*][b]Italiano[/b]
 [*][b]Deutsch[/b]
+[*][b]Français[/b]
 [*][b]English[/b]
 [/list]
-Every file reads menus in all nine languages and translates them into its own. A mod that only exists in Korean shows up in Portuguese with the Portuguese file, and so on. Text already in your language is left as it is, and so is text whose language is not clear (a short phrase can read as Spanish, Portuguese, Italian or German alike). Traditional Chinese is mostly not read (the English file tries it with the Simplified Chinese model, as before).
+Every file reads menus in all ten languages and translates them into its own. A mod that only exists in Korean shows up in Portuguese with the Portuguese file, and so on. Text already in your language is left as it is, and so is text whose language is not clear (a short phrase can read as Spanish, Portuguese, Italian, German or French alike). Traditional Chinese is mostly not read (the English file tries it with the Simplified Chinese model, as before).
 English menus are translated directly. The other languages go through English first (Korean to English to Portuguese), so they read a little less natural. Single-word labels in the word list skip that step and come straight from it.
-Each file is about 235 to 255 MB because it carries eight language models. A model is only loaded when a menu in its language shows up.
+Each file is about 255 to 275 MB because it carries nine language models. A model is only loaded when a menu in its language shows up.
 
 [size=4][b]How it works[/b][/size]
 The first time you start the game, the mod reads your mod list and translates every menu it finds. With about 70 mod menus this takes around one minute; a big list of 300 menus takes three or four. It only works while you are at the main menu or the game is paused, so it never costs you a frame while you play. If you load a save before it is done, it picks up again the next time you pause.
@@ -50,7 +51,7 @@ Works with menus made with [url=https://www.nexusmods.com/skyrimspecialedition/m
 [size=4][b]Good to know[/b][/size]
 [list]
 [*]It is a machine translation. It is good for understanding a menu, not perfect. Some lines will read odd.
-[*]Labels of a single word ("General", "Enabled", "Apply", in any of the nine languages) come from a fixed word list first, because one word alone can translate badly. Other single words go to the translator, except Spanish, Portuguese, Italian or German words it recognises, which stay as they are, and names from the game (Falmer, Dremora, Forsworn...) are kept as they are.
+[*]Labels of a single word ("General", "Enabled", "Apply", in any of the ten languages) come from a fixed word list first, because one word alone can translate badly. Other single words go to the translator, except Spanish, Portuguese, Italian, German or French words it recognises, which stay as they are, and names from the game (Falmer, Dremora, Forsworn...) are kept as they are.
 [*]You can fix any line yourself. Open [font=Courier New]Documents\My Games\Skyrim Special Edition\SKSE\MCMAutoTranslator\[/font] and edit the corrections file: original text, a TAB, your text. Your line always wins. Delete the cache file in the same folder to translate everything again.
 [*]Only the MCM is translated. Items, dialogue, books and quests are not touched.
 [*]Mod names in the list stay as they are, so you can still find them.

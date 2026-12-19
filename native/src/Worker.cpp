@@ -77,6 +77,8 @@ namespace mcmat::worker
 				return "Traduzione degli MCM completata: {} mod"sv;
 			case text::Lang::kGerman:
 				return "Übersetzung der MCMs abgeschlossen: {} Mods"sv;
+			case text::Lang::kFrench:
+				return "Traduction des MCM terminée : {} mods"sv;
 			default:
 				return "Tradução dos MCMs concluída: {} mods"sv;
 			}
@@ -101,6 +103,8 @@ namespace mcmat::worker
 				return "Traduzione MCM: {} su {} testi"sv;
 			case text::Lang::kGerman:
 				return "MCMs werden übersetzt: {} von {} Texten"sv;
+			case text::Lang::kFrench:
+				return "Traduction des MCM : {} sur {} textes"sv;
 			default:
 				return "Traduzindo MCMs: {} de {} textos"sv;
 			}
@@ -125,6 +129,8 @@ namespace mcmat::worker
 				return "Traduzione degli MCM in corso. Continua anche a gioco in pausa."sv;
 			case text::Lang::kGerman:
 				return "MCMs werden übersetzt. Läuft bei pausiertem Spiel weiter."sv;
+			case text::Lang::kFrench:
+				return "Traduction des MCM en cours. Elle continue quand le jeu est en pause."sv;
 			default:
 				return "Traduzindo MCMs. Continua com o jogo pausado."sv;
 			}
@@ -171,8 +177,8 @@ namespace mcmat::worker
 		void Scan()
 		{
 			// The suffix changes when the reading itself changes, so an update reads the mods again
-			// (1.3: every language reads the other seven too; 1.4: German).
-			const auto fingerprint = scan::Fingerprint(g_dataDir) + "-r7";
+			// (1.3: every language reads the other seven too; 1.4: German; 1.5: French).
+			const auto fingerprint = scan::Fingerprint(g_dataDir) + "-r8";
 			if (fingerprint == store::ScanFingerprint()) {
 				spdlog::info("scan: nothing changed since the last one");
 				return;

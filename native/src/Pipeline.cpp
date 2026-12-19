@@ -60,7 +60,7 @@ namespace mcmat::pipeline
 		// The models new in 1.3 that go straight to English: an answer still in a
 		// script that is not English is an echo (1.2's ru/zh/ko-en are left as they were).
 		if (state == engine::Result::kOk && second.empty() &&
-			(first == "ja-en" || first == "es-en" || first == "pt-en" || first == "it-en" || first == "de-en")) {
+			(first == "ja-en" || first == "es-en" || first == "pt-en" || first == "it-en" || first == "de-en" || first == "fr-en")) {
 			for (auto& answer : answers) {
 				const auto echo = text::Count(answer);
 				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul > 0) {

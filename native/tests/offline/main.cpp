@@ -1,5 +1,5 @@
 // Offline run of everything but the game: scan a Data folder, queue, translate, save.
-// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH|SPANISH|KOREAN|ITALIAN|GERMAN> [maxTexts]
+// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH|SPANISH|KOREAN|ITALIAN|GERMAN|FRENCH> [maxTexts]
 //   modDir  = a staged SKSE/Plugins/MCMAutoTranslator (engine DLL, models, corrections.txt)
 //   userDir = where the cache files are written (an empty folder)
 #include "PCH.h"
@@ -43,7 +43,7 @@ int wmain(int argc, wchar_t** argv)
 		}
 		const std::pair<const char*, text::Lang> all[] = { { "pt", text::Lang::kPortugueseBR }, { "ru", text::Lang::kRussian },
 			{ "ja", text::Lang::kJapanese }, { "zh", text::Lang::kChinese }, { "en", text::Lang::kEnglish }, { "es", text::Lang::kSpanish },
-			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman } };
+			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman }, { "fr", text::Lang::kFrench } };
 		for (const auto& line : lines) {
 			std::cout << line << "\n";
 			for (const auto& [code, lang] : all) {
@@ -65,6 +65,7 @@ int wmain(int argc, wchar_t** argv)
 	else if (language == L"KOREAN") lang = text::Lang::kKorean;
 	else if (language == L"ITALIAN") lang = text::Lang::kItalian;
 	else if (language == L"GERMAN") lang = text::Lang::kGerman;
+	else if (language == L"FRENCH") lang = text::Lang::kFrench;
 
 	std::filesystem::create_directories(userDir);
 	store::Init(lang, userDir, modDir);

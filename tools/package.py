@@ -16,12 +16,13 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.4.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.5.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # Since 1.3 every package reads the other languages through English: its own model
-# (English -> its language) and the models of the other languages into English. German since 1.4.
-SOURCES = ["ru", "zh", "ko", "ja", "es", "pt", "it", "de"]
+# (English -> its language) and the models of the other languages into English. German since 1.4,
+# French since 1.5.
+SOURCES = ["ru", "zh", "ko", "ja", "es", "pt", "it", "de", "fr"]
 
 
 def pairs(code: str) -> list:
@@ -39,6 +40,7 @@ PACKAGES = [
     ("Korean", "KOREAN", "ko", pairs("ko")),
     ("Italian", "ITALIAN", "it", pairs("it")),
     ("German", "GERMAN", "de", pairs("de")),
+    ("French", "FRENCH", "fr", pairs("fr")),
     ("English", "ENGLISH", "en", pairs("en")),
 ]
 # Labels of other languages that are also English words with another meaning ("Ore" is Italian
@@ -47,11 +49,20 @@ ENGLISH_LOOKALIKES = {"base", "salute", "ore", "vigor", "valor", "principal", "s
                       "controller", "idioma", "medio", "sons", "anterior", "facile", "basso", "tutti", "peso",
                       # German labels (1.4)
                       "links", "alle", "laden", "leer", "dialog", "standard", "an", "taste", "magie", "stufe", "ja",
-                      "inventar", "aus", "modus", "über"}
+                      "inventar", "aus", "modus", "über",
+                      # French labels (1.5): English words, or words of the other languages, with another meaning
+                      "importer", "exporter", "charger", "installer", "or", "son", "divers", "femme", "aide",
+                      "performances", "pillage", "sorts", "non", "vide", "manuel", "touche", "touches",
+                      "haut", "taille", "temps", "jamais", "de base", "infos", "niveau"}
 # Labels of another language that are German words too: left out of the German column only.
-GERMAN_LOOKALIKES = {"volumen"}
+GERMAN_LOOKALIKES = {"volumen", "niveau"}
+# Labels of another language that are French words with another meaning ("Nombre" is a number in French):
+# left out of the French column only.
+FRENCH_LOOKALIKES = {"nombre", "salir", "varie", "ferma", "principale", "sobre", "cor"}
 # English labels German menus use as they are: not pinned to a German word in the German column.
 GERMAN_KEEP_ENGLISH = {"start", "update", "import", "export", "credits", "hotkey", "hotkeys", "level", "mode", "reset", "toggle"}
+# English labels that are French words with another meaning ("Main" is a hand): not pinned in the French column.
+FRENCH_KEEP_ENGLISH = {"main"}
 LATIN = {"pt", "es", "it"}
 LATIN_ONLY = {"pt": "ãõ", "es": "ñ¿¡", "it": ""}
 CJK = {"ja", "zh"}
@@ -81,10 +92,12 @@ def glossary(column: str) -> str:
             # The same label shows up as "General", "GENERAL" and "general".
             # Spanish, Korean (new in 1.1), Italian (1.2) and German (1.4) also pin a label that stays the same ("No"):
             # the model alone may turn it into a phrase. The 1.0 languages keep these lines as they were.
-            keep_same = column in ("es", "ko", "it", "de")
+            keep_same = column in ("es", "ko", "it", "de", "fr")
             # German (1.4): an English label that is also a German word ("Profile", the plural) stays.
             if column == "de" and (source.lower() in {c[index].lower() for c in rows} or source.lower() in GERMAN_KEEP_ENGLISH) \
                     and source.lower() != target.lower():
+                continue
+            if column == "fr" and source.lower() in FRENCH_KEEP_ENGLISH:
                 continue
             for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
                 if s not in seen and (s != t or keep_same):
@@ -108,6 +121,8 @@ def glossary(column: str) -> str:
         if k in english or k in ENGLISH_LOOKALIKES or k in own or len(targets.get(k, ())) > 1:
             return False
         if column == "de" and k in GERMAN_LOOKALIKES:
+            return False
+        if column == "fr" and k in FRENCH_LOOKALIKES:
             return False
         if column in LATIN and source_lang in LATIN:
             # Portuguese, Spanish and Italian share many words ("Salvar", "Guardar"): only a

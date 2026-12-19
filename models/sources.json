@@ -674,5 +674,89 @@
     "registryHashVerified": false
    }
   ]
+ },
+ "en-fr": {
+  "variant": "base-memory",
+  "releaseStatus": "Release",
+  "files": [
+   {
+    "name": "model.bin",
+    "original": "model.enfr.intgemm.alphas.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/model.enfr.intgemm.alphas.bin.gz",
+    "downloadBytes": 23045432,
+    "bytes": 31561787,
+    "sha256": "6322e296d4fecfe395a8d5723da4ec37ecbe6d7613bb1dfcf4b28e2a47498b68",
+    "registryHashVerified": true
+   },
+   {
+    "name": "vocab.src.spm",
+    "original": "vocab.enfr.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/vocab.enfr.spm.gz",
+    "downloadBytes": 409706,
+    "bytes": 814404,
+    "sha256": "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a",
+    "registryHashVerified": false
+   },
+   {
+    "name": "vocab.trg.spm",
+    "original": "vocab.enfr.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/vocab.enfr.spm.gz",
+    "downloadBytes": 409706,
+    "bytes": 814404,
+    "sha256": "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a",
+    "registryHashVerified": false
+   },
+   {
+    "name": "lex.bin",
+    "original": "lex.50.50.enfr.s2t.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/lex.50.50.enfr.s2t.bin.gz",
+    "downloadBytes": 2297334,
+    "bytes": 4372936,
+    "sha256": "2585ed98d3af0bc949865aedeb390493d591f56870814376e73e4144c41ed059",
+    "registryHashVerified": false
+   }
+  ]
+ },
+ "fr-en": {
+  "variant": "base-memory",
+  "releaseStatus": "Release",
+  "files": [
+   {
+    "name": "model.bin",
+    "original": "model.fren.intgemm.alphas.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/model.fren.intgemm.alphas.bin.gz",
+    "downloadBytes": 23175075,
+    "bytes": 31561787,
+    "sha256": "15f997bc0d13808b0b0fbd0786e684a3c8a52adcd8071844b76123fdacbf2b90",
+    "registryHashVerified": true
+   },
+   {
+    "name": "vocab.src.spm",
+    "original": "vocab.fren.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/vocab.fren.spm.gz",
+    "downloadBytes": 409706,
+    "bytes": 814404,
+    "sha256": "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a",
+    "registryHashVerified": false
+   },
+   {
+    "name": "vocab.trg.spm",
+    "original": "vocab.fren.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/vocab.fren.spm.gz",
+    "downloadBytes": 409706,
+    "bytes": 814404,
+    "sha256": "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a",
+    "registryHashVerified": false
+   },
+   {
+    "name": "lex.bin",
+    "original": "lex.50.50.fren.s2t.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/lex.50.50.fren.s2t.bin.gz",
+    "downloadBytes": 2649934,
+    "bytes": 4824120,
+    "sha256": "87c6752ea908f5f0347c10ac0cf7d80d9c2f4f20c81c90168f3e8230b56d4440",
+    "registryHashVerified": false
+   }
+  ]
  }
 }
