@@ -43,7 +43,7 @@
  },
  "_registry": {
   "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json",
-  "generated": "2026-12-16T01:18:57Z"
+  "generated": "2026-12-19T00:45:54Z"
  },
  "en-ru": {
   "variant": "base",
@@ -587,6 +587,90 @@
     "downloadBytes": 2532929,
     "bytes": 4713616,
     "sha256": "0700d6d70b30490e68ff9deca0b45b80310745b491855bde3a13e1692d0cbce1",
+    "registryHashVerified": false
+   }
+  ]
+ },
+ "en-de": {
+  "variant": "base-memory",
+  "releaseStatus": "Release",
+  "files": [
+   {
+    "name": "model.bin",
+    "original": "model.ende.intgemm.alphas.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/model.ende.intgemm.alphas.bin.gz",
+    "downloadBytes": 22992073,
+    "bytes": 31561787,
+    "sha256": "8df29d9494d19f47fd5d97c6a73474c6f657e9f81c1a607c431d02befdf3810f",
+    "registryHashVerified": true
+   },
+   {
+    "name": "vocab.src.spm",
+    "original": "vocab.ende.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/vocab.ende.spm.gz",
+    "downloadBytes": 413879,
+    "bytes": 810073,
+    "sha256": "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c",
+    "registryHashVerified": false
+   },
+   {
+    "name": "vocab.trg.spm",
+    "original": "vocab.ende.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/vocab.ende.spm.gz",
+    "downloadBytes": 413879,
+    "bytes": 810073,
+    "sha256": "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c",
+    "registryHashVerified": false
+   },
+   {
+    "name": "lex.bin",
+    "original": "lex.50.50.ende.s2t.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/lex.50.50.ende.s2t.bin.gz",
+    "downloadBytes": 2314750,
+    "bytes": 4347672,
+    "sha256": "7ed39f1cffbd68a27ddf05bbfe068de2060f1d7e69f1a20e27ae923551dd7393",
+    "registryHashVerified": false
+   }
+  ]
+ },
+ "de-en": {
+  "variant": "base-memory",
+  "releaseStatus": "Release",
+  "files": [
+   {
+    "name": "model.bin",
+    "original": "model.deen.intgemm.alphas.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/model.deen.intgemm.alphas.bin.gz",
+    "downloadBytes": 22403755,
+    "bytes": 31561787,
+    "sha256": "3e6f7c2c2425d10824797270b382bee718ff34af2cab9308841c82ca46dc6f20",
+    "registryHashVerified": true
+   },
+   {
+    "name": "vocab.src.spm",
+    "original": "vocab.deen.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/vocab.deen.spm.gz",
+    "downloadBytes": 413879,
+    "bytes": 810073,
+    "sha256": "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c",
+    "registryHashVerified": false
+   },
+   {
+    "name": "vocab.trg.spm",
+    "original": "vocab.deen.spm.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/vocab.deen.spm.gz",
+    "downloadBytes": 413879,
+    "bytes": 810073,
+    "sha256": "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c",
+    "registryHashVerified": false
+   },
+   {
+    "name": "lex.bin",
+    "original": "lex.50.50.deen.s2t.bin.gz",
+    "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/lex.50.50.deen.s2t.bin.gz",
+    "downloadBytes": 2626658,
+    "bytes": 4945796,
+    "sha256": "113b98460468360cca68c042e1cddf49c4e1931cbb975ed04349c9a3bd607010",
     "registryHashVerified": false
    }
   ]

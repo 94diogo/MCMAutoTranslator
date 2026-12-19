@@ -17,6 +17,7 @@ namespace mcmat::text
 		kSpanish,
 		kKorean,
 		kItalian,
+		kGerman,
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -34,6 +35,7 @@ namespace mcmat::text
 		int spanishHits = 0;     // words from the Spanish list
 		int latinHits = 0;       // words from either list, once each (not "tempo", "valor")
 		int italianHits = 0;     // words only the Italian list has (Italian players)
+		int germanHits = 0;      // words only the German list has (1.4)
 		// Telling the three apart (1.3): words of one list only, and letters only one of them writes.
 		int ptOnly = 0;          // Portuguese-list words in neither the Spanish nor the Italian list
 		int esOnly = 0;
@@ -41,6 +43,13 @@ namespace mcmat::text
 		int ptMarks = 0;         // ã õ ç ê â ô
 		int esMarks = 0;         // ñ ¿ ¡
 		int itMarks = 0;         // è ì ò ù
+		int deOnly = 0;          // German-list words in none of the other three lists (1.4)
+		int deMarks = 0;         // ä ö ß
+		int deU = 0;             // ü: German, but Spanish writes it too (vergüenza)
+		int dePt = 0;            // "das", "um": German, but counted as Portuguese signs
+		int deShared = 0;        // "der": German, but also Portuguese ("se der"); adds to German only
+		int deWeak = 0;          // von, pro, mit, im...: German players only, against the English list
+		int deIt = 0;            // "alle": German, but counted as an Italian sign
 		int kanaOnly = 0;        // kana without the marks Chinese uses too (・ ー)
 		int zhMarks = 0;         // simplified characters Japanese does not write (这 们 设 开)
 		int tradMarks = 0;       // traditional Chinese forms (這 們 說): no model for them

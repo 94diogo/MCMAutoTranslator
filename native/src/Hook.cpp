@@ -330,6 +330,9 @@ namespace mcmat::hook
 				case text::Lang::kItalian:
 					format = "MCM Auto Translator: mancano {} testi. Riapri la pagina per vedere la traduzione."sv;
 					break;
+				case text::Lang::kGerman:
+					format = "MCM Auto Translator: noch {} Texte. Öffne die Seite erneut, um die Übersetzung zu sehen."sv;
+					break;
 				default:
 					format = "MCM Auto Translator: faltam {} textos. Reabra a página para ver a tradução."sv;
 					break;

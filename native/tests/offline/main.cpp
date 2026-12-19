@@ -1,8 +1,11 @@
 // Offline run of everything but the game: scan a Data folder, queue, translate, save.
-// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH|SPANISH|KOREAN|ITALIAN> [maxTexts]
+// Usage: mcmat_offline <Data> <modDir> <userDir> <PTBR|RUSSIAN|JAPANESE|CHINESE|ENGLISH|SPANISH|KOREAN|ITALIAN|GERMAN> [maxTexts]
 //   modDir  = a staged SKSE/Plugins/MCMAutoTranslator (engine DLL, models, corrections.txt)
 //   userDir = where the cache files are written (an empty folder)
 #include "PCH.h"
+
+#include <cstdlib>
+#include <fstream>
 
 #include "Engine.h"
 #include "Pipeline.h"
@@ -18,10 +21,38 @@ using namespace mcmat;
 int wmain(int argc, wchar_t** argv)
 {
 	if (argc < 5) {
-		std::cerr << "usage: mcmat_offline <Data> <modDir> <userDir> <LANG> [maxTexts]\n";
+		std::cerr << "usage: mcmat_offline <Data> <modDir> <userDir> <LANG> [maxTexts]\n"
+		          "env MCMAT_DUMP=1: print the queue; MCMAT_PICK=<file>: print the model per text\n";
 		return 2;
 	}
 	const std::filesystem::path dataDir = argv[1], modDir = argv[2], userDir = argv[3];
+	// MCMAT_PICK=<file>: one text per line; prints the model each package picks, with the
+	// whole file as the page around it. Nothing is scanned or translated.
+	if (const char* pick = std::getenv("MCMAT_PICK")) {
+		std::ifstream            in(pick, std::ios::binary);
+		std::vector<std::string> lines;
+		text::Tally              page;
+		for (std::string line; std::getline(in, line);) {
+			if (!line.empty() && line.back() == '\r') {
+				line.pop_back();
+			}
+			if (!line.empty()) {
+				page += text::Count(line);
+				lines.push_back(line);
+			}
+		}
+		const std::pair<const char*, text::Lang> all[] = { { "pt", text::Lang::kPortugueseBR }, { "ru", text::Lang::kRussian },
+			{ "ja", text::Lang::kJapanese }, { "zh", text::Lang::kChinese }, { "en", text::Lang::kEnglish }, { "es", text::Lang::kSpanish },
+			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman } };
+		for (const auto& line : lines) {
+			std::cout << line << "\n";
+			for (const auto& [code, lang] : all) {
+				const auto model = text::PickModel(line, lang, page);
+				std::cout << "  " << code << ": " << (model.empty() ? "-" : std::string(model)) << "\n";
+			}
+		}
+		return 0;
+	}
 	const std::wstring          language = argv[4];
 	const std::size_t           maxTexts = argc > 5 ? std::stoul(argv[5]) : SIZE_MAX;
 
@@ -33,6 +64,7 @@ int wmain(int argc, wchar_t** argv)
 	else if (language == L"SPANISH") lang = text::Lang::kSpanish;
 	else if (language == L"KOREAN") lang = text::Lang::kKorean;
 	else if (language == L"ITALIAN") lang = text::Lang::kItalian;
+	else if (language == L"GERMAN") lang = text::Lang::kGerman;
 
 	std::filesystem::create_directories(userDir);
 	store::Init(lang, userDir, modDir);
@@ -73,6 +105,15 @@ int wmain(int argc, wchar_t** argv)
 			  << " keys (" << keysWithText << " with English text), queued " << store::Pending() << " in "
 			  << std::chrono::duration<double>(t1 - t0).count() << " s\n";
 
+	// MCMAT_DUMP=1: print the model chosen for every queued text, translate nothing.
+	if (std::getenv("MCMAT_DUMP")) {
+		for (auto jobs = store::Take(48); !jobs.empty(); jobs = store::Take(48)) {
+			for (const auto& job : jobs) {
+				std::cout << "JOB\t" << job.model << "\t" << job.text << "\n";
+			}
+		}
+		return 0;
+	}
 	std::unordered_set<std::string> origins;
 	std::size_t                     done = 0, taken = 0;
 	while (store::Pending() > 0 && taken < maxTexts) {

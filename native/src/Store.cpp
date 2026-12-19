@@ -62,6 +62,8 @@ namespace mcmat::store
 				return "ko"sv;
 			case text::Lang::kItalian:
 				return "it"sv;
+			case text::Lang::kGerman:
+				return "de"sv;
 			default:
 				return "ptbr"sv;
 			}

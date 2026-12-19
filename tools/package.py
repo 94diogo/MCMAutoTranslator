@@ -16,12 +16,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.3.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.4.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
-# Since 1.3 every package reads the other seven languages through English: its own model
-# (English -> its language) and the models of the other languages into English.
-SOURCES = ["ru", "zh", "ko", "ja", "es", "pt", "it"]
+# Since 1.3 every package reads the other languages through English: its own model
+# (English -> its language) and the models of the other languages into English. German since 1.4.
+SOURCES = ["ru", "zh", "ko", "ja", "es", "pt", "it", "de"]
 
 
 def pairs(code: str) -> list:
@@ -38,12 +38,20 @@ PACKAGES = [
     ("Spanish", "SPANISH", "es", pairs("es")),
     ("Korean", "KOREAN", "ko", pairs("ko")),
     ("Italian", "ITALIAN", "it", pairs("it")),
+    ("German", "GERMAN", "de", pairs("de")),
     ("English", "ENGLISH", "en", pairs("en")),
 ]
 # Labels of other languages that are also English words with another meaning ("Ore" is Italian
 # for hours): pinning them would change English menus.
 ENGLISH_LOOKALIKES = {"base", "salute", "ore", "vigor", "valor", "principal", "sim", "su", "alto", "tempo", "mai",
-                      "controller", "idioma", "medio", "sons", "anterior", "facile", "basso", "tutti", "peso"}
+                      "controller", "idioma", "medio", "sons", "anterior", "facile", "basso", "tutti", "peso",
+                      # German labels (1.4)
+                      "links", "alle", "laden", "leer", "dialog", "standard", "an", "taste", "magie", "stufe", "ja",
+                      "inventar", "aus", "modus", "über"}
+# Labels of another language that are German words too: left out of the German column only.
+GERMAN_LOOKALIKES = {"volumen"}
+# English labels German menus use as they are: not pinned to a German word in the German column.
+GERMAN_KEEP_ENGLISH = {"start", "update", "import", "export", "credits", "hotkey", "hotkeys", "level", "mode", "reset", "toggle"}
 LATIN = {"pt", "es", "it"}
 LATIN_ONLY = {"pt": "ãõ", "es": "ñ¿¡", "it": ""}
 CJK = {"ja", "zh"}
@@ -71,9 +79,13 @@ def glossary(column: str) -> str:
         for cells in rows:
             source, target = cells[0], cells[index]
             # The same label shows up as "General", "GENERAL" and "general".
-            # Spanish, Korean (new in 1.1) and Italian (1.2) also pin a label that stays the same ("No"):
+            # Spanish, Korean (new in 1.1), Italian (1.2) and German (1.4) also pin a label that stays the same ("No"):
             # the model alone may turn it into a phrase. The 1.0 languages keep these lines as they were.
-            keep_same = column in ("es", "ko", "it")
+            keep_same = column in ("es", "ko", "it", "de")
+            # German (1.4): an English label that is also a German word ("Profile", the plural) stays.
+            if column == "de" and (source.lower() in {c[index].lower() for c in rows} or source.lower() in GERMAN_KEEP_ENGLISH) \
+                    and source.lower() != target.lower():
+                continue
             for s, t in ((source, target), (source.upper(), target.upper()), (source.lower(), target.lower())):
                 if s not in seen and (s != t or keep_same):
                     seen.add(s)
@@ -94,6 +106,8 @@ def glossary(column: str) -> str:
     def allowed(key: str, source_lang: str) -> bool:
         k = key.lower()
         if k in english or k in ENGLISH_LOOKALIKES or k in own or len(targets.get(k, ())) > 1:
+            return False
+        if column == "de" and k in GERMAN_LOOKALIKES:
             return False
         if column in LATIN and source_lang in LATIN:
             # Portuguese, Spanish and Italian share many words ("Salvar", "Guardar"): only a
