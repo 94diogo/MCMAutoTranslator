@@ -453,9 +453,17 @@ namespace mcmat::store
 		return out;
 	}
 
+	bool IsLoaded()
+	{
+		return S().loaded;
+	}
+
 	void QueueScanned(std::span<const Job> a_sameOrigin)
 	{
 		auto& s = S();
+		if (!s.loaded) {
+			return;  // before the cache: every known text would be queued again
+		}
 		text::Tally context;
 		for (const auto& job : a_sameOrigin) {
 			context += text::Count(job.text);

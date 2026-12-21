@@ -27,6 +27,9 @@ namespace mcmat::store
 
 	[[nodiscard]] text::Lang Language();
 
+	// True once Load() has read the cache (Lookup and QueueScanned do nothing before).
+	[[nodiscard]] bool IsLoaded();
+
 	// Called when the first job enters an empty queue.
 	void OnQueued(std::function<void()> a_callback);
 

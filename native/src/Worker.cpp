@@ -234,6 +234,21 @@ namespace mcmat::worker
 				result.scriptsSeen, result.mcmScripts, result.archivesRead, result.literals.size(), result.keys.size(), store::Pending(), seconds);
 		}
 
+		// Sinal para o SKSE Menu Auto Translator (SMAT): evento com nome, manual-reset, sinalizado enquanto há lote em
+		// andamento ou fila pendente. O SMAT espera por ele antes de traduzir (regra de convivência).
+		HANDLE g_busy = nullptr;
+
+		void SetBusy(bool a_busy)
+		{
+			if (g_busy) {
+				if (a_busy) {
+					::SetEvent(g_busy);
+				} else {
+					::ResetEvent(g_busy);
+				}
+			}
+		}
+
 		void Run()
 		{
 			// Just under normal, not idle: an idle thread holding a lock can stall the menu that waits for it.
@@ -262,6 +277,7 @@ namespace mcmat::worker
 
 			for (;;) {
 				if (store::Pending() == 0) {
+					SetBusy(false);
 					if (done > 0) {
 						// Nothing here may end the worker: the work itself is done.
 						try {
@@ -290,6 +306,7 @@ namespace mcmat::worker
 					}
 				}
 
+				SetBusy(true);
 				WaitAllowed(true);
 				auto jobs = store::Take(kBatch);
 				if (jobs.empty()) {
@@ -325,6 +342,7 @@ namespace mcmat::worker
 	{
 		g_dataDir = std::move(a_dataDir);
 		g_gameLanguage = std::move(a_gameLanguage);
+		g_busy = ::CreateEventW(nullptr, TRUE, FALSE, L"MCMAutoTranslator.Busy");
 		std::thread([]() {
 			try {
 				Run();

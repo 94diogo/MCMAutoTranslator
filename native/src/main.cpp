@@ -6,11 +6,16 @@
 #include "Text.h"
 #include "Worker.h"
 
+namespace mcmat::api
+{
+	void SetReady();
+}
+
 #include <spdlog/sinks/basic_file_sink.h>
 
 namespace
 {
-	constexpr auto kVersion = "1.5.0"sv;
+	constexpr auto kVersion = "1.6.0"sv;
 
 	void InitLog()
 	{
@@ -109,6 +114,7 @@ namespace
 		spdlog::info("language {}, game language {}", static_cast<int>(*language), gameLanguage);
 
 		mcmat::store::Init(*language, *userDir, modDir);
+		mcmat::api::SetReady();
 		mcmat::engine::Init(modDir);
 		mcmat::hook::Install();
 		mcmat::worker::Start(dataDir, std::move(gameLanguage));

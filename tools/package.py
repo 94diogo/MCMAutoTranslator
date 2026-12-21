@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.5.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.6.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # Since 1.3 every package reads the other languages through English: its own model
@@ -239,7 +239,42 @@ def main() -> None:
                 if file.is_file():
                     z.write(file, file.relative_to(stage).as_posix())
         print(f"{target.name}: {target.stat().st_size / 1048576:.1f} MB")
+    webui_package(dist, stage_root, gpl)
     shutil.rmtree(stage_root)
+
+
+def webui_package(dist: Path, stage_root: Path, gpl: Path) -> None:
+    """Optional file, one for every language: needs the main file of the same version or newer."""
+    stage = stage_root / "WebUI"
+    plugins = stage / "SKSE" / "Plugins"
+    lic = plugins / "MCMAutoTranslator_WebUI"
+    lic.mkdir(parents=True)
+    shutil.copy2(ROOT / "native" / "build" / "release" / "MCMAutoTranslator_WebUI.dll", plugins / "MCMAutoTranslator_WebUI.dll")
+    shutil.copy2(gpl, lic / "GPL-3.0.txt")
+    vcpkg = ROOT / "native" / "build" / "release" / "vcpkg_installed" / "x64-windows-static-md" / "share"
+    parts = [f"""MCM Auto Translator - Web UI add-on - licences
+
+Source code: {GITHUB}
+
+MCMAutoTranslator_WebUI.dll is licensed under the GNU General Public License, version 3 or later
+(GPL-3.0.txt), because it links CommonLibSSE-NG (GPL-3.0-or-later WITH the Modding Exception and the
+GPL-3.0 Linking Exception). Built into it: spdlog and {{fmt}} (texts below) and the interface header of
+Magelight UI by Severause (MIT, text below). It contains no code of Prisma UI or Magelight UI: it talks
+to them through their public plugin interfaces at runtime.
+"""]
+    for title, path in [
+        ("spdlog", vcpkg / "spdlog" / "copyright"),
+        ("{fmt}", vcpkg / "fmt" / "copyright"),
+        ("Magelight UI (MagelightUI_API.h)", ROOT / "native" / "webui" / "extern" / "MagelightUI-LICENSE.txt"),
+    ]:
+        parts.append(f"\n{'=' * 78}\n{title}\n{'=' * 78}\n\n{path.read_text(encoding='utf-8', errors='replace').strip()}\n")
+    (lic / "THIRD-PARTY.txt").write_text("\n".join(parts), encoding="utf-8", newline="\n")
+    target = dist / f"MCM Auto Translator {VERSION} - Web UI add-on (Prisma UI, Magelight UI).zip"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for file in sorted(stage.rglob("*")):
+            if file.is_file():
+                z.write(file, file.relative_to(stage).as_posix())
+    print(f"{target.name}: {target.stat().st_size / 1048576:.1f} MB")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ if not exist build\release\build.ninja (
 rem Ninja misses header changes here (the compiler writes its include notes in Portuguese, which the
 rem dependency scan does not match), so the mod's own objects are deleted and rebuilt each time.
 if exist build\release\CMakeFiles\MCMAutoTranslator.dir for /r build\release\CMakeFiles\MCMAutoTranslator.dir %%F in (*.obj) do if /i not "%%~nxF"=="cmake_pch.cxx.obj" del /q "%%F"
+if exist build\release\CMakeFiles\MCMAutoTranslator_WebUI.dir for /r build\release\CMakeFiles\MCMAutoTranslator_WebUI.dir %%F in (*.obj) do if /i not "%%~nxF"=="cmake_pch.cxx.obj" del /q "%%F"
 "%CMAKE%" --build build\release > build.log 2>&1
 set RC=%ERRORLEVEL%
 findstr /C:"error" /C:"warning C" /C:"FAILED" build.log
