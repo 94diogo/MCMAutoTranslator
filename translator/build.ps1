@@ -12,7 +12,7 @@ What it does:
   1. clones https://github.com/mozilla/translations at the pinned commit into extern\translations
      (sparse: only inference\) and checks out the three submodules that are needed
      (ssplit-cpp, sentencepiece, intgemm);
-  2. applies patches\0001-marian-fork.patch and patches\0002-sentencepiece.patch (skipped when
+  2. applies patches\0001-marian-fork.patch, 0002-sentencepiece.patch and 0003-intgemm-os-avx.patch (skipped when
      already applied);
   3. configures and builds with CMake + Ninja + MSVC (see CMakeLists.txt and CMakePresets.json).
 
@@ -63,6 +63,7 @@ function Apply-Patch {
 }
 Apply-Patch $repo (Join-Path $root "patches\0001-marian-fork.patch")
 Apply-Patch (Join-Path $repo "inference\marian-fork\src\3rd_party\sentencepiece") (Join-Path $root "patches\0002-sentencepiece.patch")
+Apply-Patch (Join-Path $repo "inference\marian-fork\src\3rd_party\intgemm") (Join-Path $root "patches\0003-intgemm-os-avx.patch")
 
 # ---- 3. configure + build --------------------------------------------------------------------
 if ($Clean) {

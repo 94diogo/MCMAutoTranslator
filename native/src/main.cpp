@@ -15,7 +15,7 @@ namespace mcmat::api
 
 namespace
 {
-	constexpr auto kVersion = "1.6.0"sv;
+	constexpr auto kVersion = "1.6.1"sv;
 
 	void InitLog()
 	{

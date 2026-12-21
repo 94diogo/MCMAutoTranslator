@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.6.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.6.1"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # Since 1.3 every package reads the other languages through English: its own model

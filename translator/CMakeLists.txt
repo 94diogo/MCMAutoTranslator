@@ -12,7 +12,7 @@ set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")   # /MT: no VC++ redistributable needed
 
-project(mcmat_translator VERSION 1.0.0 LANGUAGES C CXX)
+project(mcmat_translator VERSION 1.0.1 LANGUAGES C CXX)
 
 if(NOT MSVC)
   message(FATAL_ERROR "This build is for MSVC (x64). Run it from a Visual Studio developer prompt; see build.ps1.")
