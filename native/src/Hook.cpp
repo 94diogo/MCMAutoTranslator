@@ -4,6 +4,7 @@
 
 #include <unordered_set>
 
+#include "Settings.h"
 #include "Store.h"
 #include "Text.h"
 #include "Worker.h"
@@ -17,7 +18,7 @@ namespace mcmat::hook
 
 		enum class Kind
 		{
-			kModNames,   // remember, never translate
+			kModNames,   // remember, never translate (unless the player chose to translate the mod list)
 			kPageNames,  // the mod gets the name back to pick the page: only the label changes
 			kTexts,      // every string argument is text
 			kInfo,       // the help line: text, or our progress note when the mod has none
@@ -73,7 +74,7 @@ namespace mcmat::hook
 
 		// Translations for texts shown together. An entry stays empty when the
 		// text must go to the screen exactly as the mod sent it.
-		std::vector<std::optional<std::string>> TranslateShown(const std::vector<std::string>& a_texts, bool a_learn = true, bool a_keepBraces = false)
+		std::vector<std::optional<std::string>> TranslateShown(const std::vector<std::string>& a_texts, bool a_learn = true, bool a_keepBraces = false, bool a_fixedList = false)
 		{
 			// "$KEY" entries are looked up by the text the game resolves them to.
 			std::vector<std::string> plain(a_texts.size());
@@ -105,7 +106,7 @@ namespace mcmat::hook
 				}
 			}
 
-			auto found = store::Lookup(plain, a_learn);
+			auto found = store::Lookup(plain, a_learn, a_fixedList);
 			// Values are not learned from the screen (they change all the time),
 			// except a format with a slot ("{0} Points"), which is fixed text.
 			if (!a_learn && a_keepBraces) {
@@ -203,7 +204,7 @@ namespace mcmat::hook
 		}
 
 		// Reads a_from of every entry, writes the translation to a_to. True if anything changed.
-		bool TranslateEntries(RE::GFxValue& a_panel, const char* a_list, const char* a_from, const char* a_to, bool a_learn, bool a_keepBraces, RE::GFxValue* a_listOut = nullptr)
+		bool TranslateEntries(RE::GFxValue& a_panel, const char* a_list, const char* a_from, const char* a_to, bool a_learn, bool a_keepBraces, RE::GFxValue* a_listOut = nullptr, bool a_fixedList = false)
 		{
 			std::vector<RE::GFxValue> entries;
 			std::vector<std::string>  texts;
@@ -217,7 +218,7 @@ namespace mcmat::hook
 			if (texts.empty()) {
 				return false;
 			}
-			const auto found = TranslateShown(texts, a_learn, a_keepBraces);
+			const auto found = TranslateShown(texts, a_learn, a_keepBraces, a_fixedList);
 			bool       changed = false;
 			for (std::size_t i = 0; i < found.size(); ++i) {
 				if (found[i]) {
@@ -246,6 +247,40 @@ namespace mcmat::hook
 			});
 		}
 
+		// The mod names of the list as it was last filled (UI thread only): with the
+		// MCM texts off, the title is still translated when it is one of them.
+		std::unordered_set<std::string> g_modNames;
+
+		// The mod list was just filled. By default the names are remembered so they
+		// stay as they are everywhere. When the player chose to translate them, only
+		// the label changes (the panel picks the mod by modIndex) and the list is
+		// sorted again by what it now shows, the same sort the panel itself uses.
+		void OnModNames(RE::GFxValue& a_panel)
+		{
+			if (!settings::translateModNames) {
+				ExcludeModNames(a_panel);
+				return;
+			}
+			g_modNames.clear();
+			ForEachEntry(a_panel, "_modList", nullptr, [](RE::GFxValue& a_entry) {
+				if (auto name = MemberText(a_entry, "modName"); !name.empty()) {
+					g_modNames.insert(std::move(name));
+				}
+			});
+			RE::GFxValue list;
+			if (!TranslateEntries(a_panel, "_modList", "modName", "text", true, false, &list, true)) {
+				return;
+			}
+			RE::GFxValue entries;
+			if (list.GetMember("entryList", &entries) && entries.IsArray()) {
+				std::array<RE::GFxValue, 2> args;
+				args[0].SetString("text");
+				args[1].SetNumber(1.0);  // Array.CASEINSENSITIVE
+				entries.Invoke("sortOn", nullptr, args.data(), args.size());
+			}
+			list.Invoke("InvalidateData");
+		}
+
 		class Handler : public RE::GFxFunctionHandler
 		{
 		public:
@@ -260,8 +295,16 @@ namespace mcmat::hook
 
 				std::vector<RE::GFxValue> args;
 				std::vector<std::string>  replaced;  // keeps the new strings alive through the call
+				// The player turned the MCM texts off: only the mod list is touched, and
+				// the title when it is the name of the mod picked in that list.
+				const bool texts = settings::translateMCM || wrapped.kind == Kind::kModNames;
 				try {
-					if (wrapped.kind == Kind::kTexts || wrapped.kind == Kind::kValues || wrapped.kind == Kind::kInfo) {
+					if (!texts) {
+						if (settings::translateModNames && std::string_view(wrapped.name) == "setTitleText" && a_params.argCount >= 1 &&
+							a_params.args[0].IsString() && a_params.args[0].GetString() && g_modNames.contains(a_params.args[0].GetString())) {
+							Prepare(a_params, true, args, replaced);
+						}
+					} else if (wrapped.kind == Kind::kTexts || wrapped.kind == Kind::kValues || wrapped.kind == Kind::kInfo) {
 						Prepare(a_params, wrapped.kind != Kind::kValues, args, replaced);
 						if (wrapped.kind == Kind::kInfo && args.empty()) {
 							Progress(a_params, args, replaced);
@@ -281,8 +324,8 @@ namespace mcmat::hook
 
 				try {
 					if (wrapped.kind == Kind::kModNames) {
-						ExcludeModNames(panel);
-					} else if (wrapped.kind == Kind::kPageNames) {
+						OnModNames(panel);
+					} else if (wrapped.kind == Kind::kPageNames && texts) {
 						RE::GFxValue list;
 						if (TranslateEntries(panel, "_subList", "pageName", "text", true, false, &list)) {
 							list.Invoke("InvalidateData");
@@ -419,7 +462,7 @@ namespace mcmat::hook
 				panel.SetMember(kWrapped[i].name, function);
 			}
 			panel.SetMember(kMarker, RE::GFxValue(true));
-			ExcludeModNames(panel);  // the list may have been filled before the wrap was in place
+			OnModNames(panel);  // the list may have been filled before the wrap was in place
 			spdlog::info("panel: wrapped");
 			return true;
 		}

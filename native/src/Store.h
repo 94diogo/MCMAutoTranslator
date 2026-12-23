@@ -35,7 +35,8 @@ namespace mcmat::store
 
 	// Texts shown together on screen. Returns the translation of each one that
 	// has it; a text never seen before is queued when it looks like source text.
-	[[nodiscard]] std::vector<std::optional<std::string>> Lookup(std::span<const std::string> a_texts, bool a_learn = true);
+	// a_fixedList: the texts are a fixed list (mod names), so one with a number is still learned.
+	[[nodiscard]] std::vector<std::optional<std::string>> Lookup(std::span<const std::string> a_texts, bool a_learn = true, bool a_fixedList = false);
 
 	// Texts found by the scan, grouped by origin (the group is the context).
 	void QueueScanned(std::span<const Job> a_sameOrigin);

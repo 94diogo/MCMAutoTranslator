@@ -6,6 +6,7 @@
 #include "Hook.h"
 #include "Pipeline.h"
 #include "Scan.h"
+#include "Settings.h"
 #include "Store.h"
 #include "Text.h"
 
@@ -263,7 +264,13 @@ namespace mcmat::worker
 
 			WaitAllowed();
 			try {
-				Scan();
+				// Only the mod list chosen: the MCM texts are not read ahead. The names are
+				// learned from the screen. The fingerprint stays, so turning the texts on scans.
+				if (settings::translateMCM) {
+					Scan();
+				} else {
+					spdlog::info("scan: skipped, MCM texts turned off in MCMAutoTranslator.ini");
+				}
 			} catch (const std::exception& e) {
 				spdlog::error("scan: {}", e.what());
 			} catch (...) {

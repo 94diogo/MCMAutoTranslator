@@ -2,9 +2,12 @@
 
 Usage: python tools/package.py [version]
 
-Each zip is in Data layout:
-  SKSE/Plugins/MCMAutoTranslator.dll
-  SKSE/Plugins/MCMAutoTranslator.ini                    (the language of this package)
+Each zip is in Data layout, so a manual unpack into Data still works (default INI). Since 1.7 it is
+also a FOMOD installer, written in the language of the package:
+  fomod/info.xml, fomod/ModuleConfig.xml, fomod/images/capa.jpg
+  Options/<MCM|Names|Both>/SKSE/Plugins/MCMAutoTranslator.ini   (the installer copies one, from the player's choice)
+  SKSE/Plugins/MCMAutoTranslator.dll                    (the installer always copies this and the folder below)
+  SKSE/Plugins/MCMAutoTranslator.ini                    (default choice, used only by a manual unpack)
   SKSE/Plugins/MCMAutoTranslator/mcmat_translator.dll   (translation engine)
   SKSE/Plugins/MCMAutoTranslator/corrections.txt        (one-word labels, from tools/glossary.tsv)
   SKSE/Plugins/MCMAutoTranslator/models/<pair>/...
@@ -16,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.6.1"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.7.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # Since 1.3 every package reads the other languages through English: its own model
@@ -70,6 +73,61 @@ CJK = {"ja", "zh"}
 CJK_ONLY = {"ja": "".join(chr(c) for c in range(0x3041, 0x30FB)) + "関戦闘撃顕択応単図顔剣薬錬経験専従効様気変",
             "zh": "们这个说时启敌设认让给还进发开关动务级战击伤杀显选择项键钮页难话语种类态应单图标颜输减护剑药锻炼钱财经验专长队从"}
 MODEL_FILES = ["model.bin", "vocab.src.spm", "vocab.trg.spm"]
+NEXUS = "https://www.nexusmods.com/skyrimspecialedition/mods/203404"
+
+# The installer page, in the language of each package (1.7): step, group, then the two choices
+# (name, description). The group needs at least one of them.
+FOMOD_TEXT = {
+    "en": ("Options", "What to translate (pick at least one)",
+           "MCM texts", "Translates the menus inside each MCM: options, pages, help text and messages.",
+           "Mod names in the MCM list", "Translates the names in the mod list on the left of the MCM. The list is "
+           "sorted again by the translated names. Some names can come out odd, and they will not match the names on Nexus. "
+           "Can be combined with the MCM texts."),
+    "pt": ("Opções", "O que traduzir (escolha pelo menos um)",
+           "Textos do MCM", "Traduz os menus dentro de cada MCM: opções, páginas, ajuda e mensagens.",
+           "Nomes dos mods na lista do MCM", "Traduz os nomes da lista de mods à esquerda do MCM. A lista é "
+           "reordenada pelos nomes traduzidos. Alguns nomes podem sair estranhos e não vão bater com os nomes do Nexus. "
+           "Pode ser marcado junto com os textos do MCM."),
+    "es": ("Opciones", "Qué traducir (elige al menos uno)",
+           "Textos del MCM", "Traduce los menús dentro de cada MCM: opciones, páginas, ayuda y mensajes.",
+           "Nombres de los mods en la lista del MCM", "Traduce los nombres de la lista de mods a la izquierda "
+           "del MCM. La lista se reordena por los nombres traducidos. Algunos nombres pueden quedar raros y no "
+           "coincidirán con los de Nexus. Se puede marcar junto con los textos del MCM."),
+    "it": ("Opzioni", "Cosa tradurre (scegline almeno uno)",
+           "Testi dell'MCM", "Traduce i menu dentro ogni MCM: opzioni, pagine, testi di aiuto e messaggi.",
+           "Nomi delle mod nell'elenco dell'MCM", "Traduce i nomi nell'elenco delle mod a sinistra dell'MCM. "
+           "L'elenco viene riordinato in base ai nomi tradotti. Alcuni nomi possono risultare strani e non "
+           "corrisponderanno a quelli su Nexus. Si può scegliere insieme ai testi dell'MCM."),
+    "de": ("Optionen", "Was soll übersetzt werden? (mindestens eine Option wählen)",
+           "MCM-Texte", "Übersetzt die Menüs in jedem MCM: Optionen, Seiten, Hilfetexte und Meldungen.",
+           "Mod-Namen in der MCM-Liste", "Übersetzt die Namen in der Mod-Liste links im MCM. Die Liste wird nach "
+           "den übersetzten Namen neu sortiert. Manche Namen können seltsam klingen und stimmen nicht mit den Namen "
+           "auf Nexus überein. Kann zusammen mit den MCM-Texten gewählt werden."),
+    "fr": ("Options", "Que traduire (choisissez au moins une option)",
+           "Textes du MCM", "Traduit les menus de chaque MCM : options, pages, aide et messages.",
+           "Noms des mods dans la liste du MCM", "Traduit les noms de la liste des mods à gauche du MCM. La liste "
+           "est triée à nouveau selon les noms traduits. Certains noms peuvent paraître étranges et ne correspondront "
+           "pas à ceux de Nexus. Peut être coché en même temps que les textes du MCM."),
+    "ru": ("Настройки", "Что переводить (выберите хотя бы один вариант)",
+           "Тексты MCM", "Переводит меню внутри каждого MCM: настройки, страницы, подсказки и сообщения.",
+           "Названия модов в списке MCM", "Переводит названия в списке модов слева в MCM. Список сортируется "
+           "заново по переведённым названиям. Некоторые названия могут выглядеть странно и не совпадут с названиями "
+           "на Nexus. Можно выбрать вместе с текстами MCM."),
+    "ja": ("オプション", "翻訳する対象（少なくとも1つ選択）",
+           "MCMのテキスト", "各MCM内のメニューを翻訳します：オプション、ページ、ヘルプ、メッセージ。",
+           "MCMリストのMod名", "MCM左側のModリストの名前を翻訳します。リストは翻訳後の名前で並べ替えられます。"
+           "不自然な訳になる名前もあり、Nexus上の名前とも一致しなくなります。MCMのテキストと一緒に選べます。"),
+    "zh": ("选项", "翻译内容（至少选择一项）",
+           "MCM 文本", "翻译每个 MCM 内的菜单：选项、页面、帮助文字和消息。",
+           "MCM 列表中的模组名称", "翻译 MCM 左侧模组列表中的名称。列表会按翻译后的名称重新排序。"
+           "部分名称可能显得奇怪，且与 Nexus 上的名称不一致。可与 MCM 文本同时选择。"),
+    "ko": ("옵션", "번역할 항목 (하나 이상 선택)",
+           "MCM 텍스트", "각 MCM 안의 메뉴를 번역합니다: 옵션, 페이지, 도움말, 메시지.",
+           "MCM 목록의 모드 이름", "MCM 왼쪽 모드 목록의 이름을 번역합니다. 목록은 번역된 이름 순으로 다시 "
+           "정렬됩니다. 일부 이름은 어색할 수 있으며 Nexus의 이름과 달라집니다. MCM 텍스트와 함께 선택할 수 있습니다."),
+}
+# Options/<folder>: (TranslateMCM, TranslateModNames)
+INI_VARIANTS = {"MCM": (1, 0), "Names": (0, 1), "Both": (1, 1)}
 
 
 def escape(text: str) -> str:
@@ -80,7 +138,7 @@ def glossary(column: str) -> str:
     lines = (ROOT / "tools" / "glossary.tsv").read_text(encoding="utf-8").splitlines()
     header = lines[0].split("\t")
     index = header.index(column)
-    out = ["# MCM Auto Translator - labels of one word.",
+    out = ["# MCM Auto Translator - labels of one word and a few fixed names.",
            "# A single word gives a translator no context, so these are fixed.",
            "# Do not edit: this file is replaced on update. Your own corrections go in",
            "# Documents\\My Games\\Skyrim Special Edition\\SKSE\\MCMAutoTranslator\\"]
@@ -197,6 +255,91 @@ and checksums are in MODELS-SOURCES.md.
     return "\n".join(parts)
 
 
+def xml(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def ini_text(ini: str, mcm: int, names: int) -> str:
+    # GetPrivateProfile reads no comment after a value: every comment has its own line.
+    return ("; MCM Auto Translator\n; The language this download translates into. Do not change it:\n"
+            "; each language has its own download.\n"
+            f"[General]\nLanguage={ini}\n"
+            "; 1 = translate the texts inside each MCM, 0 = leave them as they are.\n"
+            f"TranslateMCM={mcm}\n"
+            "; 1 = translate the mod names in the list on the left of the MCM, 0 = leave them as they are.\n"
+            f"TranslateModNames={names}\n")
+
+
+def fomod(stage: Path, label: str, column: str) -> None:
+    """The installer: one page, two boxes, at least one. Each box sets a flag; the flags pick one
+    of the three INI files. Where more than one rule matches, the higher priority is installed last
+    and wins (both boxes: "Both")."""
+    step, group, mcm_name, mcm_desc, names_name, names_desc = FOMOD_TEXT[column]
+    folder = stage / "fomod"
+    (folder / "images").mkdir(parents=True)
+    shutil.copy2(ROOT / "tools" / "fomod" / "capa.jpg", folder / "images" / "capa.jpg")
+    (folder / "info.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
+<fomod>
+\t<Name>MCM Auto Translator ({xml(label)})</Name>
+\t<Author>SirTanejo</Author>
+\t<Version>{VERSION}</Version>
+\t<Website>{NEXUS}</Website>
+\t<Groups>
+\t\t<element>User Interface</element>
+\t</Groups>
+</fomod>
+""", encoding="utf-8", newline="\r\n")
+
+    def option(name: str, desc: str, flag: str, kind: str) -> str:
+        return f"""\t\t\t\t\t\t<plugin name="{xml(name)}">
+\t\t\t\t\t\t\t<description>{xml(desc)}</description>
+\t\t\t\t\t\t\t<image path="fomod\\images\\capa.jpg"/>
+\t\t\t\t\t\t\t<conditionFlags>
+\t\t\t\t\t\t\t\t<flag name="{flag}">On</flag>
+\t\t\t\t\t\t\t</conditionFlags>
+\t\t\t\t\t\t\t<typeDescriptor>
+\t\t\t\t\t\t\t\t<type name="{kind}"/>
+\t\t\t\t\t\t\t</typeDescriptor>
+\t\t\t\t\t\t</plugin>
+"""
+
+    def rule(flags: list, variant: str, priority: int) -> str:
+        deps = "".join(f'\t\t\t\t<flagDependency flag="{f}" value="On"/>\n' for f in flags)
+        return f"""\t\t<pattern>
+\t\t\t<dependencies operator="And">
+{deps}\t\t\t</dependencies>
+\t\t\t<files>
+\t\t\t\t<folder source="Options\\{variant}" destination="" priority="{priority}"/>
+\t\t\t</files>
+\t\t</pattern>
+"""
+
+    (folder / "ModuleConfig.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+\t<moduleName>MCM Auto Translator ({xml(label)})</moduleName>
+\t<moduleImage path="fomod\\images\\capa.jpg"/>
+\t<requiredInstallFiles>
+\t\t<file source="SKSE\\Plugins\\MCMAutoTranslator.dll" destination="SKSE\\Plugins\\MCMAutoTranslator.dll"/>
+\t\t<folder source="SKSE\\Plugins\\MCMAutoTranslator" destination="SKSE\\Plugins\\MCMAutoTranslator"/>
+\t</requiredInstallFiles>
+\t<installSteps order="Explicit">
+\t\t<installStep name="{xml(step)}">
+\t\t\t<optionalFileGroups order="Explicit">
+\t\t\t\t<group name="{xml(group)}" type="SelectAtLeastOne">
+\t\t\t\t\t<plugins order="Explicit">
+{option(mcm_name, mcm_desc, "mcm", "Recommended")}{option(names_name, names_desc, "names", "Optional")}\t\t\t\t\t</plugins>
+\t\t\t\t</group>
+\t\t\t</optionalFileGroups>
+\t\t</installStep>
+\t</installSteps>
+\t<conditionalFileInstalls>
+\t\t<patterns>
+{rule(["mcm"], "MCM", 0)}{rule(["names"], "Names", 1)}{rule(["mcm", "names"], "Both", 2)}\t\t</patterns>
+\t</conditionalFileInstalls>
+</config>
+""", encoding="utf-8", newline="\r\n")
+
+
 def main() -> None:
     dist = ROOT / "dist"
     stage_root = dist / "stage"
@@ -217,10 +360,13 @@ def main() -> None:
         mod = plugins / "MCMAutoTranslator"
         (mod / "licenses").mkdir(parents=True)
         shutil.copy2(plugin, plugins / "MCMAutoTranslator.dll")
-        (plugins / "MCMAutoTranslator.ini").write_text(
-            "; MCM Auto Translator\n; The language this download translates into. Do not change it:\n"
-            "; each language has its own download.\n"
-            f"[General]\nLanguage={ini}\n", encoding="utf-8", newline="\r\n")
+        for variant, (mcm, names) in INI_VARIANTS.items():
+            folder = stage / "Options" / variant / "SKSE" / "Plugins"
+            folder.mkdir(parents=True)
+            (folder / "MCMAutoTranslator.ini").write_text(ini_text(ini, mcm, names), encoding="utf-8", newline="\r\n")
+        # Manual unpack into Data: the default choice (the installer copies one from Options instead).
+        (plugins / "MCMAutoTranslator.ini").write_text(ini_text(ini, *INI_VARIANTS["MCM"]), encoding="utf-8", newline="\r\n")
+        fomod(stage, label, column)
         shutil.copy2(engine, mod / "mcmat_translator.dll")
         if column:  # every package since 1.3
             (mod / "corrections.txt").write_text(glossary(column), encoding="utf-8", newline="\n")

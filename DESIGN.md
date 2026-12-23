@@ -127,7 +127,7 @@ Ao terminar a primeira tradução, um aviso curto na tela, na língua do jogo, p
 
 Substitui o que as seções acima diziam sobre ganchos no motor.
 
-- **Sem gancho no jogo.** Quando o diário abre, o plugin embrulha funções do próprio painel do SkyUI (`_root.ConfigPanelFader.configPanel`) com um `GFxFunctionHandler` em C++: `setPageNames`, `setOptionTextBuffer`, `setOptionStrValueBuffer`, `setInfoText`, `setTitleText`, `setMenuDialogOptions`, `showMessageDialog`, `invalidateOptionData` (valor do `optionCursor`) e `setModNames` (só para saber os nomes de mod e nunca traduzi-los).
+- **Sem gancho no jogo.** Quando o diário abre, o plugin embrulha funções do próprio painel do SkyUI (`_root.ConfigPanelFader.configPanel`) com um `GFxFunctionHandler` em C++: `setPageNames`, `setOptionTextBuffer`, `setOptionStrValueBuffer`, `setInfoText`, `setTitleText`, `setMenuDialogOptions`, `showMessageDialog`, `invalidateOptionData` (valor do `optionCursor`) e `setModNames` (para saber os nomes de mod e nunca traduzi-los; desde a 1.7, se `TranslateModNames=1`, traduz e reordena a lista).
 - **Dois plugins.** `MCMAutoTranslator.dll` (SKSE) e `mcmat_translator.dll` (motor Bergamot, API em C, carregado só quando há o que traduzir). Separados para não misturar as bibliotecas dos dois.
 - **Duas fontes de texto.** (1) Leitura prévia: scripts `.pex` que descendem de `SKI_ConfigBase` (soltos e em BSA), `MCM/Config/*/config.json` e arquivos de tradução em inglês quando falta o da língua do jogo. (2) Aprendizado na tela: texto desconhecido visto num MCM entra na fila; texto com número não é aprendido.
 - **Quando traduz.** Uma thread em prioridade ociosa, só com o menu principal aberto ou o jogo pausado (nunca em tela de carregamento). Lotes de 12. Modelo sai da memória após 1 minuto parado.
@@ -211,3 +211,10 @@ Pedido do autor: "a ideia é cobrir ao máximo possível esses mods desse tipo d
 - **Chaves no `SKSE\Plugins\MCMAutoTranslator_WebUI.ini`** (saída manual, fora da descrição) ([General], 1 = ligado, padrão): PrismaUI, MagelightUI, ScanFiles. Saída para o jogador se as páginas de um framework não se derem bem com a tradução.
 - **Fora, por limite técnico:** texto em servidor ou navegador fora do jogo (SkyrimNet, CHIM, Mantella), texto dentro de DLL ou .swf, kkEngine (CEF, sem manutenção), SKSE Menu Framework (vai no SMAT).
 - Ponte: mensagens das páginas vão para uma thread nossa (nunca na thread de desenho dos frameworks), que pergunta ao principal e responde `window.__matApply([...])` pela API do framework dono da página. Fila de no máximo 64 mensagens; o excedente é descartado (a página pede de novo).
+
+## 1.7.0 (23/12)
+
+- Instalador FOMOD em cada pacote, na língua do pacote: duas caixas, pelo menos uma ("Textos do MCM", marcada; "Nomes dos mods na lista do MCM"). Cada caixa liga uma marca; a marca escolhe um de três INIs em `Options/` (prioridade: "Both" ganha). O zip continua em layout de Data, com o INI padrão na raiz, para quem descompacta à mão.
+- `MCMAutoTranslator.ini`: `TranslateMCM` (padrão 1) e `TranslateModNames` (padrão 0). Só "1" ou "0"; outro valor fica no padrão, com aviso no log.
+- `TranslateModNames=1`: `OnModNames` (Hook.cpp) traduz o campo `text` de cada item do `_modList` a partir de `modName` (o SkyUI escolhe o mod por `modIndex`) e reordena com `sortOn("text", CASEINSENSITIVE)`, como o próprio SkyUI faz.
+- `TranslateMCM=0`: só `setModNames` é tocado, mais o título quando é um nome da lista; sem varredura prévia dos scripts. O arquivo opcional Web UI segue o próprio INI (`MCMAutoTranslator_WebUI.ini`).

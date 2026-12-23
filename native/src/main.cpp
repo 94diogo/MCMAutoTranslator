@@ -2,6 +2,7 @@
 
 #include "Engine.h"
 #include "Hook.h"
+#include "Settings.h"
 #include "Store.h"
 #include "Text.h"
 #include "Worker.h"
@@ -15,7 +16,7 @@ namespace mcmat::api
 
 namespace
 {
-	constexpr auto kVersion = "1.6.1"sv;
+	constexpr auto kVersion = "1.7.0"sv;
 
 	void InitLog()
 	{
@@ -87,6 +88,24 @@ namespace
 		return std::nullopt;
 	}
 
+	// "1" or "0" in [General]; missing or anything else ("true", "yes") keeps the default.
+	bool ReadSwitch(const std::filesystem::path& a_ini, const wchar_t* a_key, bool a_default)
+	{
+		wchar_t value[16]{};
+		::GetPrivateProfileStringW(L"General", a_key, L"", value, static_cast<DWORD>(std::size(value)), a_ini.c_str());
+		const std::wstring_view text(value);
+		if (text == L"1") {
+			return true;
+		}
+		if (text == L"0") {
+			return false;
+		}
+		if (!text.empty()) {
+			spdlog::warn("MCMAutoTranslator.ini: {} is not 0 or 1, using {}", mcmat::text::Narrow(a_key), a_default ? 1 : 0);
+		}
+		return a_default;
+	}
+
 	void OnDataLoaded()
 	{
 		const auto gameDir = GameDir();
@@ -98,6 +117,13 @@ namespace
 		if (!language) {
 			spdlog::error("MCMAutoTranslator.ini has no valid Language: nothing will be translated");
 			return;
+		}
+
+		mcmat::settings::translateMCM = ReadSwitch(pluginsDir / L"MCMAutoTranslator.ini", L"TranslateMCM", true);
+		mcmat::settings::translateModNames = ReadSwitch(pluginsDir / L"MCMAutoTranslator.ini", L"TranslateModNames", false);
+		spdlog::info("translate MCM texts: {}, mod names: {}", mcmat::settings::translateMCM, mcmat::settings::translateModNames);
+		if (!mcmat::settings::translateMCM && !mcmat::settings::translateModNames) {
+			spdlog::warn("MCMAutoTranslator.ini: TranslateMCM and TranslateModNames are both 0: no MCM text will be translated");
 		}
 
 		auto userDir = SKSE::log::log_directory();

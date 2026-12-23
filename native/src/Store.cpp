@@ -2,6 +2,8 @@
 
 #include "Store.h"
 
+#include "Settings.h"
+
 #include <deque>
 #include <fstream>
 #include <shared_mutex>
@@ -36,6 +38,7 @@ namespace mcmat::store
 			std::deque<Job>                 queue;
 			std::unordered_map<std::string, Job> inFlight;  // taken, not yet answered
 			std::unordered_set<std::string> queued;
+			Map                             held;  // pending MCM texts set aside while the player has them off: written back, not translated
 			std::function<void()>           onQueued;
 		};
 
@@ -297,6 +300,13 @@ namespace mcmat::store
 				if (bar == std::string::npos || bar == 0) {
 					continue;
 				}
+				// MCM texts turned off: the work waits in the file for the day they are on again
+				// (the scan fingerprint has not changed, so the scan would not find them again).
+				// Mod names are learned from the screen anew.
+				if (!settings::translateMCM) {
+					s.held.emplace(source, rest);
+					continue;
+				}
 				Enqueue(s, { source, rest.substr(0, bar), rest.substr(bar + 1) }, true);  // already accepted once: never dropped
 			}
 		}
@@ -348,6 +358,9 @@ namespace mcmat::store
 			for (const auto& [source, job] : s.inFlight) {
 				pending.emplace(source, job.model + "|" + job.origin);
 			}
+			for (const auto& [source, rest] : s.held) {
+				pending.emplace(source, rest);
+			}
 		}
 		// The cache goes last: its fingerprint says "the scan is safely on disk".
 		const bool ok = WriteFile(PendingPath(), "#MCMAT1 pending", pending) &&
@@ -366,7 +379,7 @@ namespace mcmat::store
 		S().onQueued = std::move(a_callback);
 	}
 
-	std::vector<std::optional<std::string>> Lookup(std::span<const std::string> a_texts, bool a_learn)
+	std::vector<std::optional<std::string>> Lookup(std::span<const std::string> a_texts, bool a_learn, bool a_fixedList)
 	{
 		auto&                                   s = S();
 		std::vector<std::optional<std::string>> out(a_texts.size());
@@ -431,7 +444,7 @@ namespace mcmat::store
 				const std::string_view core = text::Trim(a_texts[i]);
 				// A text with a number in it is usually built at runtime
 				// ("Gold: 1532"): learning each one would never end.
-				if (HasDigit(core)) {
+				if (!a_fixedList && HasDigit(core)) {
 					continue;
 				}
 				const auto model = text::PickModel(core, s.lang, context);
