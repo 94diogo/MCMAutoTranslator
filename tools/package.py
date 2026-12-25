@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.7.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.8.0"
 GITHUB = "https://github.com/94diogo/MCMAutoTranslator"
 
 # Since 1.3 every package reads the other languages through English: its own model
@@ -45,6 +45,9 @@ PACKAGES = [
     ("German", "GERMAN", "de", pairs("de")),
     ("French", "FRENCH", "fr", pairs("fr")),
     ("English", "ENGLISH", "en", pairs("en")),
+    # 1.8: target only. Polish is never a source: no pl-en, and the other packages do not read it
+    # (see the glossary loop below).
+    ("Polish", "POLISH", "pl", pairs("pl")),
 ]
 # Labels of other languages that are also English words with another meaning ("Ore" is Italian
 # for hours): pinning them would change English menus.
@@ -121,6 +124,11 @@ FOMOD_TEXT = {
            "MCM 文本", "翻译每个 MCM 内的菜单：选项、页面、帮助文字和消息。",
            "MCM 列表中的模组名称", "翻译 MCM 左侧模组列表中的名称。列表会按翻译后的名称重新排序。"
            "部分名称可能显得奇怪，且与 Nexus 上的名称不一致。可与 MCM 文本同时选择。"),
+    "pl": ("Opcje", "Co tłumaczyć (wybierz co najmniej jedną opcję)",
+           "Teksty MCM", "Tłumaczy menu w każdym MCM: opcje, strony, teksty pomocy i komunikaty.",
+           "Nazwy modów na liście MCM", "Tłumaczy nazwy na liście modów po lewej stronie MCM. Lista jest ponownie "
+           "sortowana według przetłumaczonych nazw. Niektóre nazwy mogą wyjść dziwnie i nie pasować do nazw na Nexusie. "
+           "Można zaznaczyć razem z tekstami MCM."),
     "ko": ("옵션", "번역할 항목 (하나 이상 선택)",
            "MCM 텍스트", "각 MCM 안의 메뉴를 번역합니다: 옵션, 페이지, 도움말, 메시지.",
            "MCM 목록의 모드 이름", "MCM 왼쪽 모드 목록의 이름을 번역합니다. 목록은 번역된 이름 순으로 다시 "
@@ -170,7 +178,7 @@ def glossary(column: str) -> str:
     same_as_english = {cells[0].lower() for cells in rows if cells[0] == cells[index]} if column != "en" else set()
     targets: dict[str, set[str]] = {}
     for c, name in enumerate(header):
-        if name not in ("en", column):
+        if name not in ("en", column, "pl"):  # Polish is a target only: never a source
             for cells in rows:
                 targets.setdefault(cells[c].lower(), set()).add(cells[index].lower())
 
@@ -192,7 +200,7 @@ def glossary(column: str) -> str:
         return True
 
     for c, name in enumerate(header):
-        if name in ("en", column):
+        if name in ("en", column, "pl"):  # Polish is a target only: never a source
             continue
         for cells in rows:
             source, target = cells[c], cells[index]
@@ -314,13 +322,15 @@ def fomod(stage: Path, label: str, column: str) -> None:
 \t\t</pattern>
 """
 
+    # 1.8.1: the Polish package also ships the game's own Polish font config (see main()).
+    extra_required = '\n\t\t<folder source="Interface" destination="Interface"/>' if label == "Polish" else ""
     (folder / "ModuleConfig.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
 \t<moduleName>MCM Auto Translator ({xml(label)})</moduleName>
 \t<moduleImage path="fomod\\images\\capa.jpg"/>
 \t<requiredInstallFiles>
 \t\t<file source="SKSE\\Plugins\\MCMAutoTranslator.dll" destination="SKSE\\Plugins\\MCMAutoTranslator.dll"/>
-\t\t<folder source="SKSE\\Plugins\\MCMAutoTranslator" destination="SKSE\\Plugins\\MCMAutoTranslator"/>
+\t\t<folder source="SKSE\\Plugins\\MCMAutoTranslator" destination="SKSE\\Plugins\\MCMAutoTranslator"/>{extra_required}
 \t</requiredInstallFiles>
 \t<installSteps order="Explicit">
 \t\t<installStep name="{xml(step)}">
@@ -367,6 +377,11 @@ def main() -> None:
         # Manual unpack into Data: the default choice (the installer copies one from Options instead).
         (plugins / "MCMAutoTranslator.ini").write_text(ini_text(ini, *INI_VARIANTS["MCM"]), encoding="utf-8", newline="\r\n")
         fomod(stage, label, column)
+        if label == "Polish":
+            # 1.8.1: the English fontconfig points at fonts_en.swf, which has no Polish letters
+            # (ł ś ż ę ć ą ź ń). The game's own fontconfig_pl.txt uses fonts_pl.swf, which has them.
+            (stage / "Interface").mkdir()
+            shutil.copy2(ROOT / "tools" / "fonts" / "fontconfig.txt", stage / "Interface" / "fontconfig.txt")
         shutil.copy2(engine, mod / "mcmat_translator.dll")
         if column:  # every package since 1.3
             (mod / "corrections.txt").write_text(glossary(column), encoding="utf-8", newline="\n")

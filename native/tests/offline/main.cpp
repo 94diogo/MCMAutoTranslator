@@ -43,7 +43,7 @@ int wmain(int argc, wchar_t** argv)
 		}
 		const std::pair<const char*, text::Lang> all[] = { { "pt", text::Lang::kPortugueseBR }, { "ru", text::Lang::kRussian },
 			{ "ja", text::Lang::kJapanese }, { "zh", text::Lang::kChinese }, { "en", text::Lang::kEnglish }, { "es", text::Lang::kSpanish },
-			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman }, { "fr", text::Lang::kFrench } };
+			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman }, { "fr", text::Lang::kFrench }, { "pl", text::Lang::kPolish } };
 		for (const auto& line : lines) {
 			std::cout << line << "\n";
 			for (const auto& [code, lang] : all) {
@@ -66,6 +66,7 @@ int wmain(int argc, wchar_t** argv)
 	else if (language == L"ITALIAN") lang = text::Lang::kItalian;
 	else if (language == L"GERMAN") lang = text::Lang::kGerman;
 	else if (language == L"FRENCH") lang = text::Lang::kFrench;
+	else if (language == L"POLISH") lang = text::Lang::kPolish;
 
 	std::filesystem::create_directories(userDir);
 	store::Init(lang, userDir, modDir);

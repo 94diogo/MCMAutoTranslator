@@ -1,171 +1,171 @@
-en	pt	ru	ja	zh	es	ko	it	de	fr
-General	Geral	Общее	全般	常规	General	일반	Generale	Allgemein	Général
-Settings	Configurações	Настройки	設定	设置	Ajustes	설정	Impostazioni	Einstellungen	Paramètres
-Options	Opções	Параметры	オプション	选项	Opciones	옵션	Opzioni	Optionen	Options
-Configuration	Configuração	Конфигурация	構成	配置	Configuración	구성	Configurazione	Konfiguration	Configuration
-Enabled	Ativado	Включено	有効	已启用	Activado	활성화됨	Attivato	Aktiviert	Activé
-Disabled	Desativado	Отключено	無効	已禁用	Desactivado	비활성화됨	Disattivato	Deaktiviert	Désactivé
-Enable	Ativar	Включить	有効にする	启用	Activar	활성화	Attiva	Aktivieren	Activer
-Disable	Desativar	Отключить	無効にする	禁用	Desactivar	비활성화	Disattiva	Deaktivieren	Désactiver
-On	Ligado	Вкл.	オン	开	Encendido	켜짐	Acceso	An	Activé
-Off	Desligado	Выкл.	オフ	关	Apagado	꺼짐	Spento	Aus	Désactivé
-Yes	Sim	Да	はい	是	Sí	예	Sì	Ja	Oui
-No	Não	Нет	いいえ	否	No	아니요	No	Nein	Non
-None	Nenhum	Нет	なし	无	Ninguno	없음	Nessuno	Keine	Aucun
-All	Todos	Все	すべて	全部	Todos	전체	Tutti	Alle	Tous
-Default	Padrão	По умолчанию	デフォルト	默认	Predeterminado	기본값	Predefinito	Standard	Par défaut
-Defaults	Padrões	По умолчанию	デフォルト	默认值	Predeterminados	기본값	Predefiniti	Standardwerte	Valeurs par défaut
-Custom	Personalizado	Свой	カスタム	自定义	Personalizado	사용자 지정	Personalizzato	Benutzerdefiniert	Personnalisé
-Apply	Aplicar	Применить	適用	应用	Aplicar	적용	Applica	Anwenden	Appliquer
-Cancel	Cancelar	Отмена	キャンセル	取消	Cancelar	취소	Annulla	Abbrechen	Annuler
-Accept	Aceitar	Принять	決定	确定	Aceptar	수락	Accetta	Akzeptieren	Accepter
-Confirm	Confirmar	Подтвердить	確認	确认	Confirmar	확인	Conferma	Bestätigen	Confirmer
-Back	Voltar	Назад	戻る	返回	Volver	뒤로	Indietro	Zurück	Retour
-Exit	Sair	Выход	終了	退出	Salir	나가기	Esci	Beenden	Quitter
-Close	Fechar	Закрыть	閉じる	关闭	Cerrar	닫기	Chiudi	Schließen	Fermer
-Open	Abrir	Открыть	開く	打开	Abrir	열기	Apri	Öffnen	Ouvrir
-Save	Salvar	Сохранить	セーブ	保存	Guardar	저장	Salva	Speichern	Sauvegarder
-Load	Carregar	Загрузить	ロード	读取	Cargar	불러오기	Carica	Laden	Charger
-Reset	Redefinir	Сбросить	リセット	重置	Restablecer	초기화	Ripristina	Zurücksetzen	Réinitialiser
-Restore	Restaurar	Восстановить	復元	恢复	Restaurar	복원	Ripristina	Wiederherstellen	Restaurer
-Import	Importar	Импорт	インポート	导入	Importar	가져오기	Importa	Importieren	Importer
-Export	Exportar	Экспорт	エクスポート	导出	Exportar	내보내기	Esporta	Exportieren	Exporter
-Presets	Predefinições	Пресеты	プリセット	预设	Preajustes	프리셋	Preset	Voreinstellungen	Préréglages
-Preset	Predefinição	Пресет	プリセット	预设	Preajuste	프리셋	Preset	Voreinstellung	Préréglage
-Profile	Perfil	Профиль	プロファイル	配置档	Perfil	프로필	Profilo	Profil	Profil
-Profiles	Perfis	Профили	プロファイル	配置档	Perfiles	프로필	Profili	Profile	Profils
-Debug	Depuração	Отладка	デバッグ	调试	Depuración	디버그	Debug	Debug	Débogage
-Maintenance	Manutenção	Обслуживание	メンテナンス	维护	Mantenimiento	유지 관리	Manutenzione	Wartung	Maintenance
-Advanced	Avançado	Дополнительно	詳細設定	高级	Avanzado	고급	Avanzate	Erweitert	Avancé
-Basic	Básico	Основное	基本	基础	Básico	기본	Base	Grundlegend	De base
-Misc	Diversos	Разное	その他	杂项	Varios	기타	Varie	Sonstiges	Divers
-Miscellaneous	Diversos	Разное	その他	杂项	Varios	기타	Varie	Sonstiges	Divers
-Other	Outros	Прочее	その他	其他	Otros	기타	Altro	Andere	Autre
-About	Sobre	О моде	情報	关于	Acerca de	정보	Informazioni	Über	À propos
-Help	Ajuda	Справка	ヘルプ	帮助	Ayuda	도움말	Aiuto	Hilfe	Aide
-Info	Informações	Информация	情報	信息	Información	정보	Info	Info	Infos
-Information	Informações	Информация	情報	信息	Información	정보	Informazioni	Informationen	Informations
-Status	Estado	Состояние	状態	状态	Estado	상태	Stato	Status	État
-Version	Versão	Версия	バージョン	版本	Versión	버전	Versione	Version	Version
-Credits	Créditos	Авторы	クレジット	制作人员	Créditos	제작진	Riconoscimenti	Danksagungen	Crédits
-Controls	Controles	Управление	操作	控制	Controles	조작	Controlli	Steuerung	Commandes
-Hotkeys	Atalhos	Горячие клавиши	ホットキー	快捷键	Atajos	단축키	Tasti rapidi	Tastenkürzel	Raccourcis
-Hotkey	Atalho	Горячая клавиша	ホットキー	快捷键	Atajo	단축키	Tasto rapido	Tastenkürzel	Raccourci
-Keys	Teclas	Клавиши	キー	按键	Teclas	키	Tasti	Tasten	Touches
-Key	Tecla	Клавиша	キー	按键	Tecla	키	Tasto	Taste	Touche
-Keyboard	Teclado	Клавиатура	キーボード	键盘	Teclado	키보드	Tastiera	Tastatur	Clavier
-Gamepad	Controle	Геймпад	ゲームパッド	手柄	Mando	게임패드	Controller	Controller	Manette
-Mouse	Mouse	Мышь	マウス	鼠标	Ratón	마우스	Mouse	Maus	Souris
-Camera	Câmera	Камера	カメラ	镜头	Cámara	카메라	Telecamera	Kamera	Caméra
-Combat	Combate	Бой	戦闘	战斗	Combate	전투	Combattimento	Kampf	Combat
-Magic	Magia	Магия	魔法	魔法	Magia	마법	Magia	Magie	Magie
-Stealth	Furtividade	Скрытность	隠密	潜行	Sigilo	은신	Furtività	Schleichen	Discrétion
-Player	Jogador	Игрок	プレイヤー	玩家	Jugador	플레이어	Giocatore	Spieler	Joueur
-Followers	Seguidores	Спутники	フォロワー	随从	Seguidores	동료	Seguaci	Begleiter	Compagnons
-Follower	Seguidor	Спутник	フォロワー	随从	Seguidor	동료	Seguace	Begleiter	Compagnon
-Enemies	Inimigos	Враги	敵	敌人	Enemigos	적	Nemici	Gegner	Ennemis
-Enemy	Inimigo	Враг	敵	敌人	Enemigo	적	Nemico	Gegner	Ennemi
-Inventory	Inventário	Инвентарь	所持品	物品栏	Inventario	소지품	Inventario	Inventar	Inventaire
-Items	Itens	Предметы	アイテム	物品	Objetos	아이템	Oggetti	Gegenstände	Objets
-Weapons	Armas	Оружие	武器	武器	Armas	무기	Armi	Waffen	Armes
-Armor	Armadura	Броня	防具	护甲	Armadura	방어구	Armatura	Rüstung	Armure
-Health	Vida	Здоровье	体力	生命	Salud	체력	Salute	Gesundheit	Santé
-Magicka	Magia	Магия	マジカ	魔法	Magia	매지카	Magicka	Magicka	Magie
-Stamina	Vigor	Запас сил	スタミナ	耐力	Aguante	지구력	Vigore	Ausdauer	Vigueur
-Damage	Dano	Урон	ダメージ	伤害	Daño	피해	Danno	Schaden	Dégâts
-Difficulty	Dificuldade	Сложность	難易度	难度	Dificultad	난이도	Difficoltà	Schwierigkeit	Difficulté
-Easy	Fácil	Легко	簡単	简单	Fácil	쉬움	Facile	Leicht	Facile
-Normal	Normal	Обычно	普通	普通	Normal	보통	Normale	Normal	Normal
-Hard	Difícil	Сложно	難しい	困难	Difícil	어려움	Difficile	Schwer	Difficile
-Low	Baixo	Низко	低	低	Bajo	낮음	Basso	Niedrig	Bas
-Medium	Médio	Средне	中	中	Medio	중간	Medio	Mittel	Moyen
-High	Alto	Высоко	高	高	Alto	높음	Alto	Hoch	Élevé
-Always	Sempre	Всегда	常に	总是	Siempre	항상	Sempre	Immer	Toujours
-Never	Nunca	Никогда	なし	从不	Nunca	안 함	Mai	Nie	Jamais
-Sometimes	Às vezes	Иногда	時々	有时	A veces	가끔	A volte	Manchmal	Parfois
-Auto	Automático	Авто	自動	自动	Automático	자동	Auto	Auto	Auto
-Automatic	Automático	Автоматически	自動	自动	Automático	자동	Automatico	Automatisch	Automatique
-Manual	Manual	Вручную	手動	手动	Manual	수동	Manuale	Manuell	Manuel
-Display	Exibição	Отображение	表示	显示	Pantalla	표시	Schermo	Anzeige	Affichage
-Interface	Interface	Интерфейс	インターフェース	界面	Interfaz	인터페이스	Interfaccia	Oberfläche	Interface
-Notifications	Notificações	Уведомления	通知	通知	Notificaciones	알림	Notifiche	Benachrichtigungen	Notifications
-Messages	Mensagens	Сообщения	メッセージ	消息	Mensajes	메시지	Messaggi	Nachrichten	Messages
-Sound	Som	Звук	サウンド	声音	Sonido	소리	Suono	Sound	Son
-Sounds	Sons	Звуки	サウンド	声音	Sonidos	소리	Suoni	Sounds	Sons
-Volume	Volume	Громкость	音量	音量	Volumen	음량	Volume	Lautstärke	Volume
-Color	Cor	Цвет	色	颜色	Color	색상	Colore	Farbe	Couleur
-Colors	Cores	Цвета	色	颜色	Colores	색상	Colori	Farben	Couleurs
-Size	Tamanho	Размер	サイズ	大小	Tamaño	크기	Dimensione	Größe	Taille
-Scale	Escala	Масштаб	スケール	缩放	Escala	배율	Scala	Skalierung	Échelle
-Position	Posição	Положение	位置	位置	Posición	위치	Posizione	Position	Position
-Opacity	Opacidade	Непрозрачность	不透明度	不透明度	Opacidad	불투명도	Opacità	Deckkraft	Opacité
-Speed	Velocidade	Скорость	速度	速度	Velocidad	속도	Velocità	Geschwindigkeit	Vitesse
-Distance	Distância	Расстояние	距離	距离	Distancia	거리	Distanza	Entfernung	Distance
-Duration	Duração	Длительность	持続時間	持续时间	Duración	지속 시간	Durata	Dauer	Durée
-Delay	Atraso	Задержка	遅延	延迟	Retraso	지연	Ritardo	Verzögerung	Délai
-Chance	Chance	Шанс	確率	几率	Probabilidad	확률	Probabilità	Chance	Chance
-Level	Nível	Уровень	レベル	等级	Nivel	레벨	Livello	Stufe	Niveau
-Mode	Modo	Режим	モード	模式	Modo	모드	Modalità	Modus	Mode
-Type	Tipo	Тип	タイプ	类型	Tipo	유형	Tipo	Typ	Type
-Name	Nome	Имя	名前	名称	Nombre	이름	Nome	Name	Nom
-Uninstall	Desinstalar	Удалить	アンインストール	卸载	Desinstalar	제거	Disinstalla	Deinstallieren	Désinstaller
-Install	Instalar	Установить	インストール	安装	Instalar	설치	Installa	Installieren	Installer
-Update	Atualizar	Обновить	更新	更新	Actualizar	업데이트	Aggiorna	Aktualisieren	Mettre à jour
-Start	Iniciar	Начать	開始	开始	Iniciar	시작	Avvia	Starten	Démarrer
-Stop	Parar	Остановить	停止	停止	Detener	중지	Ferma	Stoppen	Arrêter
-Pause	Pausar	Пауза	一時停止	暂停	Pausa	일시 정지	Pausa	Pause	Pause
-Toggle	Alternar	Переключить	切り替え	切换	Alternar	전환	Attiva/Disattiva	Umschalten	Basculer
-Left	Esquerda	Влево	左	左	Izquierda	왼쪽	Sinistra	Links	Gauche
-Right	Direita	Вправо	右	右	Derecha	오른쪽	Destra	Rechts	Droite
-Up	Cima	Вверх	上	上	Arriba	위	Su	Oben	Haut
-Down	Baixo	Вниз	下	下	Abajo	아래	Giù	Unten	Bas
-Male	Masculino	Мужской	男性	男	Masculino	남성	Maschio	Männlich	Masculin
-Female	Feminino	Женский	女性	女	Femenino	여성	Femmina	Weiblich	Féminin
-Seconds	Segundos	Секунды	秒	秒	Segundos	초	Secondi	Sekunden	Secondes
-Minutes	Minutos	Минуты	分	分钟	Minutos	분	Minuti	Minuten	Minutes
-Hours	Horas	Часы	時間	小时	Horas	시간	Ore	Stunden	Heures
-Days	Dias	Дни	日	天	Días	일	Giorni	Tage	Jours
-Loading...	Carregando...	Загрузка...	読み込み中...	加载中...	Cargando...	불러오는 중...	Caricamento...	Lädt...	Chargement...
-Active	Ativo	Активно	有効	已激活	Activo	활성	Attivo	Aktiv	Actif
-Inactive	Inativo	Неактивно	無効	未激活	Inactivo	비활성	Inattivo	Inaktiv	Inactif
-Unknown	Desconhecido	Неизвестно	不明	未知	Desconocido	알 수 없음	Sconosciuto	Unbekannt	Inconnu
-Empty	Vazio	Пусто	空	空	Vacío	비어 있음	Vuoto	Leer	Vide
-Main	Principal	Главное	メイン	主要	Principal	메인	Principale	Hauptmenü	Principal
-Features	Recursos	Возможности	機能	功能	Funciones	기능	Funzioni	Funktionen	Fonctionnalités
-Gameplay	Jogabilidade	Игровой процесс	ゲームプレイ	游戏玩法	Jugabilidad	게임플레이	Gameplay	Gameplay	Gameplay
-Compatibility	Compatibilidade	Совместимость	互換性	兼容性	Compatibilidad	호환성	Compatibilità	Kompatibilität	Compatibilité
-Experimental	Experimental	Экспериментально	実験的	实验性	Experimental	실험적	Sperimentale	Experimentell	Expérimental
-Performance	Desempenho	Производительность	パフォーマンス	性能	Rendimiento	성능	Prestazioni	Leistung	Performances
-Visuals	Visuais	Визуал	ビジュアル	视觉	Visuales	시각 효과	Grafica	Grafik	Visuels
-Animations	Animações	Анимации	アニメーション	动画	Animaciones	애니메이션	Animazioni	Animationen	Animations
-Effects	Efeitos	Эффекты	エフェクト	效果	Efectos	효과	Effetti	Effekte	Effets
-Requirements	Requisitos	Требования	必要条件	需求	Requisitos	요구 사항	Requisiti	Voraussetzungen	Prérequis
-Warning	Aviso	Внимание	警告	警告	Advertencia	경고	Attenzione	Warnung	Avertissement
-Error	Erro	Ошибка	エラー	错误	Error	오류	Errore	Fehler	Erreur
-OK	OK	ОК	OK	确定	Aceptar	확인	OK	OK	OK
-Done	Concluído	Готово	完了	完成	Hecho	완료	Fatto	Fertig	Terminé
-Next	Próximo	Далее	次へ	下一步	Siguiente	다음	Successivo	Weiter	Suivant
-Previous	Anterior	Назад	前へ	上一步	Anterior	이전	Precedente	Vorherige	Précédent
-Page	Página	Страница	ページ	页面	Página	페이지	Pagina	Seite	Page
-Language	Idioma	Язык	言語	语言	Idioma	언어	Lingua	Sprache	Langue
-Weight	Peso	Вес	重量	重量	Peso	무게	Peso	Gewicht	Poids
-Gold	Ouro	Золото	ゴールド	金币	Oro	골드	Oro	Gold	Or
-Value	Valor	Ценность	価値	价值	Valor	가치	Valore	Wert	Valeur
-Time	Tempo	Время	時間	时间	Tiempo	시간	Tempo	Zeit	Temps
-Weather	Clima	Погода	天候	天气	Clima	날씨	Meteo	Wetter	Météo
-Lighting	Iluminação	Освещение	ライティング	光照	Iluminación	조명	Illuminazione	Beleuchtung	Éclairage
-Crafting	Criação	Ремесло	クラフト	制作	Fabricación	제작	Creazione	Handwerk	Artisanat
-Looting	Saque	Сбор добычи	略奪	拾取	Saqueo	약탈	Saccheggio	Plündern	Pillage
-Dialogue	Diálogo	Диалог	会話	对话	Diálogo	대화	Dialogo	Dialog	Dialogue
-Quests	Missões	Задания	クエスト	任务	Misiones	퀘스트	Missioni	Quests	Quêtes
-Skills	Habilidades	Навыки	スキル	技能	Habilidades	기술	Abilità	Fertigkeiten	Compétences
-Perks	Vantagens	Способности	パーク	天赋	Ventajas	특전	Talenti	Talente	Atouts
-Spells	Magias	Заклинания	呪文	法术	Hechizos	주문	Incantesimi	Zauber	Sorts
-Potions	Poções	Зелья	薬	药水	Pociones	물약	Pozioni	Tränke	Potions
-Food	Comida	Еда	食料	食物	Comida	음식	Cibo	Nahrung	Nourriture
-Horses	Cavalos	Лошади	馬	马	Caballos	말	Cavalli	Pferde	Chevaux
-Vampire	Vampiro	Вампир	吸血鬼	吸血鬼	Vampiro	뱀파이어	Vampiro	Vampir	Vampire
-Werewolf	Lobisomem	Оборотень	ウェアウルフ	狼人	Hombre lobo	늑대인간	Lupo mannaro	Werwolf	Loup-garou
-Mod Configuration	Configura??o de Mods	????????? ?????	MOD??	????	Configuraci?n de mods	?? ??	Configurazione mod	Mod-Konfiguration	Configuration des mods
-Follower Auto Equip	Equipamento Autom?tico do Seguidor	?????????????? ?????????	?????????	??????	Equipamiento autom?tico de seguidores	?? ?? ??	Equipaggiamento automatico dei seguaci	Automatische Begleiter-Ausr?stung	?quipement automatique des compagnons
-Follower Auto Instinct	Instinto Autom?tico do Seguidor	???????????? ?????????	?????????	??????	Instinto autom?tico de seguidores	?? ?? ??	Istinto automatico dei seguaci	Automatischer Begleiter-Instinkt	Instinct automatique des compagnons
+en	pt	ru	ja	zh	es	ko	it	de	fr	pl
+General	Geral	Общее	全般	常规	General	일반	Generale	Allgemein	Général	Ogólne
+Settings	Configurações	Настройки	設定	设置	Ajustes	설정	Impostazioni	Einstellungen	Paramètres	Ustawienia
+Options	Opções	Параметры	オプション	选项	Opciones	옵션	Opzioni	Optionen	Options	Opcje
+Configuration	Configuração	Конфигурация	構成	配置	Configuración	구성	Configurazione	Konfiguration	Configuration	Konfiguracja
+Enabled	Ativado	Включено	有効	已启用	Activado	활성화됨	Attivato	Aktiviert	Activé	Włączono
+Disabled	Desativado	Отключено	無効	已禁用	Desactivado	비활성화됨	Disattivato	Deaktiviert	Désactivé	Wyłączono
+Enable	Ativar	Включить	有効にする	启用	Activar	활성화	Attiva	Aktivieren	Activer	Włącz
+Disable	Desativar	Отключить	無効にする	禁用	Desactivar	비활성화	Disattiva	Deaktivieren	Désactiver	Wyłącz
+On	Ligado	Вкл.	オン	开	Encendido	켜짐	Acceso	An	Activé	Wł.
+Off	Desligado	Выкл.	オフ	关	Apagado	꺼짐	Spento	Aus	Désactivé	Wył.
+Yes	Sim	Да	はい	是	Sí	예	Sì	Ja	Oui	Tak
+No	Não	Нет	いいえ	否	No	아니요	No	Nein	Non	Nie
+None	Nenhum	Нет	なし	无	Ninguno	없음	Nessuno	Keine	Aucun	Brak
+All	Todos	Все	すべて	全部	Todos	전체	Tutti	Alle	Tous	Wszystkie
+Default	Padrão	По умолчанию	デフォルト	默认	Predeterminado	기본값	Predefinito	Standard	Par défaut	Domyślne
+Defaults	Padrões	По умолчанию	デフォルト	默认值	Predeterminados	기본값	Predefiniti	Standardwerte	Valeurs par défaut	Domyślne
+Custom	Personalizado	Свой	カスタム	自定义	Personalizado	사용자 지정	Personalizzato	Benutzerdefiniert	Personnalisé	Niestandardowe
+Apply	Aplicar	Применить	適用	应用	Aplicar	적용	Applica	Anwenden	Appliquer	Zastosuj
+Cancel	Cancelar	Отмена	キャンセル	取消	Cancelar	취소	Annulla	Abbrechen	Annuler	Anuluj
+Accept	Aceitar	Принять	決定	确定	Aceptar	수락	Accetta	Akzeptieren	Accepter	Akceptuj
+Confirm	Confirmar	Подтвердить	確認	确认	Confirmar	확인	Conferma	Bestätigen	Confirmer	Potwierdź
+Back	Voltar	Назад	戻る	返回	Volver	뒤로	Indietro	Zurück	Retour	Wstecz
+Exit	Sair	Выход	終了	退出	Salir	나가기	Esci	Beenden	Quitter	Wyjście
+Close	Fechar	Закрыть	閉じる	关闭	Cerrar	닫기	Chiudi	Schließen	Fermer	Zamknij
+Open	Abrir	Открыть	開く	打开	Abrir	열기	Apri	Öffnen	Ouvrir	Otwórz
+Save	Salvar	Сохранить	セーブ	保存	Guardar	저장	Salva	Speichern	Sauvegarder	Zapisz
+Load	Carregar	Загрузить	ロード	读取	Cargar	불러오기	Carica	Laden	Charger	Wczytaj
+Reset	Redefinir	Сбросить	リセット	重置	Restablecer	초기화	Ripristina	Zurücksetzen	Réinitialiser	Resetuj
+Restore	Restaurar	Восстановить	復元	恢复	Restaurar	복원	Ripristina	Wiederherstellen	Restaurer	Przywróć
+Import	Importar	Импорт	インポート	导入	Importar	가져오기	Importa	Importieren	Importer	Importuj
+Export	Exportar	Экспорт	エクスポート	导出	Exportar	내보내기	Esporta	Exportieren	Exporter	Eksportuj
+Presets	Predefinições	Пресеты	プリセット	预设	Preajustes	프리셋	Preset	Voreinstellungen	Préréglages	Ustawienia wstępne
+Preset	Predefinição	Пресет	プリセット	预设	Preajuste	프리셋	Preset	Voreinstellung	Préréglage	Ustawienie wstępne
+Profile	Perfil	Профиль	プロファイル	配置档	Perfil	프로필	Profilo	Profil	Profil	Profil
+Profiles	Perfis	Профили	プロファイル	配置档	Perfiles	프로필	Profili	Profile	Profils	Profile
+Debug	Depuração	Отладка	デバッグ	调试	Depuración	디버그	Debug	Debug	Débogage	Debugowanie
+Maintenance	Manutenção	Обслуживание	メンテナンス	维护	Mantenimiento	유지 관리	Manutenzione	Wartung	Maintenance	Konserwacja
+Advanced	Avançado	Дополнительно	詳細設定	高级	Avanzado	고급	Avanzate	Erweitert	Avancé	Zaawansowane
+Basic	Básico	Основное	基本	基础	Básico	기본	Base	Grundlegend	De base	Podstawowe
+Misc	Diversos	Разное	その他	杂项	Varios	기타	Varie	Sonstiges	Divers	Różne
+Miscellaneous	Diversos	Разное	その他	杂项	Varios	기타	Varie	Sonstiges	Divers	Różne
+Other	Outros	Прочее	その他	其他	Otros	기타	Altro	Andere	Autre	Inne
+About	Sobre	О моде	情報	关于	Acerca de	정보	Informazioni	Über	À propos	O modzie
+Help	Ajuda	Справка	ヘルプ	帮助	Ayuda	도움말	Aiuto	Hilfe	Aide	Pomoc
+Info	Informações	Информация	情報	信息	Información	정보	Info	Info	Infos	Info
+Information	Informações	Информация	情報	信息	Información	정보	Informazioni	Informationen	Informations	Informacje
+Status	Estado	Состояние	状態	状态	Estado	상태	Stato	Status	État	Status
+Version	Versão	Версия	バージョン	版本	Versión	버전	Versione	Version	Version	Wersja
+Credits	Créditos	Авторы	クレジット	制作人员	Créditos	제작진	Riconoscimenti	Danksagungen	Crédits	Autorzy
+Controls	Controles	Управление	操作	控制	Controles	조작	Controlli	Steuerung	Commandes	Sterowanie
+Hotkeys	Atalhos	Горячие клавиши	ホットキー	快捷键	Atajos	단축키	Tasti rapidi	Tastenkürzel	Raccourcis	Skróty klawiszowe
+Hotkey	Atalho	Горячая клавиша	ホットキー	快捷键	Atajo	단축키	Tasto rapido	Tastenkürzel	Raccourci	Skrót klawiszowy
+Keys	Teclas	Клавиши	キー	按键	Teclas	키	Tasti	Tasten	Touches	Klawisze
+Key	Tecla	Клавиша	キー	按键	Tecla	키	Tasto	Taste	Touche	Klawisz
+Keyboard	Teclado	Клавиатура	キーボード	键盘	Teclado	키보드	Tastiera	Tastatur	Clavier	Klawiatura
+Gamepad	Controle	Геймпад	ゲームパッド	手柄	Mando	게임패드	Controller	Controller	Manette	Pad
+Mouse	Mouse	Мышь	マウス	鼠标	Ratón	마우스	Mouse	Maus	Souris	Mysz
+Camera	Câmera	Камера	カメラ	镜头	Cámara	카메라	Telecamera	Kamera	Caméra	Kamera
+Combat	Combate	Бой	戦闘	战斗	Combate	전투	Combattimento	Kampf	Combat	Walka
+Magic	Magia	Магия	魔法	魔法	Magia	마법	Magia	Magie	Magie	Magia
+Stealth	Furtividade	Скрытность	隠密	潜行	Sigilo	은신	Furtività	Schleichen	Discrétion	Skradanie
+Player	Jogador	Игрок	プレイヤー	玩家	Jugador	플레이어	Giocatore	Spieler	Joueur	Gracz
+Followers	Seguidores	Спутники	フォロワー	随从	Seguidores	동료	Seguaci	Begleiter	Compagnons	Towarzysze
+Follower	Seguidor	Спутник	フォロワー	随从	Seguidor	동료	Seguace	Begleiter	Compagnon	Towarzysz
+Enemies	Inimigos	Враги	敵	敌人	Enemigos	적	Nemici	Gegner	Ennemis	Wrogowie
+Enemy	Inimigo	Враг	敵	敌人	Enemigo	적	Nemico	Gegner	Ennemi	Wróg
+Inventory	Inventário	Инвентарь	所持品	物品栏	Inventario	소지품	Inventario	Inventar	Inventaire	Ekwipunek
+Items	Itens	Предметы	アイテム	物品	Objetos	아이템	Oggetti	Gegenstände	Objets	Przedmioty
+Weapons	Armas	Оружие	武器	武器	Armas	무기	Armi	Waffen	Armes	Broń
+Armor	Armadura	Броня	防具	护甲	Armadura	방어구	Armatura	Rüstung	Armure	Pancerz
+Health	Vida	Здоровье	体力	生命	Salud	체력	Salute	Gesundheit	Santé	Zdrowie
+Magicka	Magia	Магия	マジカ	魔法	Magia	매지카	Magicka	Magicka	Magie	Magicka
+Stamina	Vigor	Запас сил	スタミナ	耐力	Aguante	지구력	Vigore	Ausdauer	Vigueur	Wytrzymałość
+Damage	Dano	Урон	ダメージ	伤害	Daño	피해	Danno	Schaden	Dégâts	Obrażenia
+Difficulty	Dificuldade	Сложность	難易度	难度	Dificultad	난이도	Difficoltà	Schwierigkeit	Difficulté	Trudność
+Easy	Fácil	Легко	簡単	简单	Fácil	쉬움	Facile	Leicht	Facile	Łatwy
+Normal	Normal	Обычно	普通	普通	Normal	보통	Normale	Normal	Normal	Normalny
+Hard	Difícil	Сложно	難しい	困难	Difícil	어려움	Difficile	Schwer	Difficile	Trudny
+Low	Baixo	Низко	低	低	Bajo	낮음	Basso	Niedrig	Bas	Niski
+Medium	Médio	Средне	中	中	Medio	중간	Medio	Mittel	Moyen	Średni
+High	Alto	Высоко	高	高	Alto	높음	Alto	Hoch	Élevé	Wysoki
+Always	Sempre	Всегда	常に	总是	Siempre	항상	Sempre	Immer	Toujours	Zawsze
+Never	Nunca	Никогда	なし	从不	Nunca	안 함	Mai	Nie	Jamais	Nigdy
+Sometimes	Às vezes	Иногда	時々	有时	A veces	가끔	A volte	Manchmal	Parfois	Czasami
+Auto	Automático	Авто	自動	自动	Automático	자동	Auto	Auto	Auto	Auto
+Automatic	Automático	Автоматически	自動	自动	Automático	자동	Automatico	Automatisch	Automatique	Automatycznie
+Manual	Manual	Вручную	手動	手动	Manual	수동	Manuale	Manuell	Manuel	Ręcznie
+Display	Exibição	Отображение	表示	显示	Pantalla	표시	Schermo	Anzeige	Affichage	Wyświetlanie
+Interface	Interface	Интерфейс	インターフェース	界面	Interfaz	인터페이스	Interfaccia	Oberfläche	Interface	Interfejs
+Notifications	Notificações	Уведомления	通知	通知	Notificaciones	알림	Notifiche	Benachrichtigungen	Notifications	Powiadomienia
+Messages	Mensagens	Сообщения	メッセージ	消息	Mensajes	메시지	Messaggi	Nachrichten	Messages	Wiadomości
+Sound	Som	Звук	サウンド	声音	Sonido	소리	Suono	Sound	Son	Dźwięk
+Sounds	Sons	Звуки	サウンド	声音	Sonidos	소리	Suoni	Sounds	Sons	Dźwięki
+Volume	Volume	Громкость	音量	音量	Volumen	음량	Volume	Lautstärke	Volume	Głośność
+Color	Cor	Цвет	色	颜色	Color	색상	Colore	Farbe	Couleur	Kolor
+Colors	Cores	Цвета	色	颜色	Colores	색상	Colori	Farben	Couleurs	Kolory
+Size	Tamanho	Размер	サイズ	大小	Tamaño	크기	Dimensione	Größe	Taille	Rozmiar
+Scale	Escala	Масштаб	スケール	缩放	Escala	배율	Scala	Skalierung	Échelle	Skala
+Position	Posição	Положение	位置	位置	Posición	위치	Posizione	Position	Position	Pozycja
+Opacity	Opacidade	Непрозрачность	不透明度	不透明度	Opacidad	불투명도	Opacità	Deckkraft	Opacité	Przezroczystość
+Speed	Velocidade	Скорость	速度	速度	Velocidad	속도	Velocità	Geschwindigkeit	Vitesse	Prędkość
+Distance	Distância	Расстояние	距離	距离	Distancia	거리	Distanza	Entfernung	Distance	Odległość
+Duration	Duração	Длительность	持続時間	持续时间	Duración	지속 시간	Durata	Dauer	Durée	Czas trwania
+Delay	Atraso	Задержка	遅延	延迟	Retraso	지연	Ritardo	Verzögerung	Délai	Opóźnienie
+Chance	Chance	Шанс	確率	几率	Probabilidad	확률	Probabilità	Chance	Chance	Szansa
+Level	Nível	Уровень	レベル	等级	Nivel	레벨	Livello	Stufe	Niveau	Poziom
+Mode	Modo	Режим	モード	模式	Modo	모드	Modalità	Modus	Mode	Tryb
+Type	Tipo	Тип	タイプ	类型	Tipo	유형	Tipo	Typ	Type	Typ
+Name	Nome	Имя	名前	名称	Nombre	이름	Nome	Name	Nom	Nazwa
+Uninstall	Desinstalar	Удалить	アンインストール	卸载	Desinstalar	제거	Disinstalla	Deinstallieren	Désinstaller	Odinstaluj
+Install	Instalar	Установить	インストール	安装	Instalar	설치	Installa	Installieren	Installer	Zainstaluj
+Update	Atualizar	Обновить	更新	更新	Actualizar	업데이트	Aggiorna	Aktualisieren	Mettre à jour	Aktualizuj
+Start	Iniciar	Начать	開始	开始	Iniciar	시작	Avvia	Starten	Démarrer	Start
+Stop	Parar	Остановить	停止	停止	Detener	중지	Ferma	Stoppen	Arrêter	Zatrzymaj
+Pause	Pausar	Пауза	一時停止	暂停	Pausa	일시 정지	Pausa	Pause	Pause	Pauza
+Toggle	Alternar	Переключить	切り替え	切换	Alternar	전환	Attiva/Disattiva	Umschalten	Basculer	Przełącz
+Left	Esquerda	Влево	左	左	Izquierda	왼쪽	Sinistra	Links	Gauche	Lewo
+Right	Direita	Вправо	右	右	Derecha	오른쪽	Destra	Rechts	Droite	Prawo
+Up	Cima	Вверх	上	上	Arriba	위	Su	Oben	Haut	Góra
+Down	Baixo	Вниз	下	下	Abajo	아래	Giù	Unten	Bas	Dół
+Male	Masculino	Мужской	男性	男	Masculino	남성	Maschio	Männlich	Masculin	Mężczyzna
+Female	Feminino	Женский	女性	女	Femenino	여성	Femmina	Weiblich	Féminin	Kobieta
+Seconds	Segundos	Секунды	秒	秒	Segundos	초	Secondi	Sekunden	Secondes	Sekundy
+Minutes	Minutos	Минуты	分	分钟	Minutos	분	Minuti	Minuten	Minutes	Minuty
+Hours	Horas	Часы	時間	小时	Horas	시간	Ore	Stunden	Heures	Godziny
+Days	Dias	Дни	日	天	Días	일	Giorni	Tage	Jours	Dni
+Loading...	Carregando...	Загрузка...	読み込み中...	加载中...	Cargando...	불러오는 중...	Caricamento...	Lädt...	Chargement...	Wczytywanie...
+Active	Ativo	Активно	有効	已激活	Activo	활성	Attivo	Aktiv	Actif	Aktywne
+Inactive	Inativo	Неактивно	無効	未激活	Inactivo	비활성	Inattivo	Inaktiv	Inactif	Nieaktywne
+Unknown	Desconhecido	Неизвестно	不明	未知	Desconocido	알 수 없음	Sconosciuto	Unbekannt	Inconnu	Nieznane
+Empty	Vazio	Пусто	空	空	Vacío	비어 있음	Vuoto	Leer	Vide	Pusty
+Main	Principal	Главное	メイン	主要	Principal	메인	Principale	Hauptmenü	Principal	Główne
+Features	Recursos	Возможности	機能	功能	Funciones	기능	Funzioni	Funktionen	Fonctionnalités	Funkcje
+Gameplay	Jogabilidade	Игровой процесс	ゲームプレイ	游戏玩法	Jugabilidad	게임플레이	Gameplay	Gameplay	Gameplay	Rozgrywka
+Compatibility	Compatibilidade	Совместимость	互換性	兼容性	Compatibilidad	호환성	Compatibilità	Kompatibilität	Compatibilité	Zgodność
+Experimental	Experimental	Экспериментально	実験的	实验性	Experimental	실험적	Sperimentale	Experimentell	Expérimental	Eksperymentalne
+Performance	Desempenho	Производительность	パフォーマンス	性能	Rendimiento	성능	Prestazioni	Leistung	Performances	Wydajność
+Visuals	Visuais	Визуал	ビジュアル	视觉	Visuales	시각 효과	Grafica	Grafik	Visuels	Grafika
+Animations	Animações	Анимации	アニメーション	动画	Animaciones	애니메이션	Animazioni	Animationen	Animations	Animacje
+Effects	Efeitos	Эффекты	エフェクト	效果	Efectos	효과	Effetti	Effekte	Effets	Efekty
+Requirements	Requisitos	Требования	必要条件	需求	Requisitos	요구 사항	Requisiti	Voraussetzungen	Prérequis	Wymagania
+Warning	Aviso	Внимание	警告	警告	Advertencia	경고	Attenzione	Warnung	Avertissement	Ostrzeżenie
+Error	Erro	Ошибка	エラー	错误	Error	오류	Errore	Fehler	Erreur	Błąd
+OK	OK	ОК	OK	确定	Aceptar	확인	OK	OK	OK	OK
+Done	Concluído	Готово	完了	完成	Hecho	완료	Fatto	Fertig	Terminé	Gotowe
+Next	Próximo	Далее	次へ	下一步	Siguiente	다음	Successivo	Weiter	Suivant	Dalej
+Previous	Anterior	Назад	前へ	上一步	Anterior	이전	Precedente	Vorherige	Précédent	Wstecz
+Page	Página	Страница	ページ	页面	Página	페이지	Pagina	Seite	Page	Strona
+Language	Idioma	Язык	言語	语言	Idioma	언어	Lingua	Sprache	Langue	Język
+Weight	Peso	Вес	重量	重量	Peso	무게	Peso	Gewicht	Poids	Waga
+Gold	Ouro	Золото	ゴールド	金币	Oro	골드	Oro	Gold	Or	Złoto
+Value	Valor	Ценность	価値	价值	Valor	가치	Valore	Wert	Valeur	Wartość
+Time	Tempo	Время	時間	时间	Tiempo	시간	Tempo	Zeit	Temps	Czas
+Weather	Clima	Погода	天候	天气	Clima	날씨	Meteo	Wetter	Météo	Pogoda
+Lighting	Iluminação	Освещение	ライティング	光照	Iluminación	조명	Illuminazione	Beleuchtung	Éclairage	Oświetlenie
+Crafting	Criação	Ремесло	クラフト	制作	Fabricación	제작	Creazione	Handwerk	Artisanat	Wytwarzanie
+Looting	Saque	Сбор добычи	略奪	拾取	Saqueo	약탈	Saccheggio	Plündern	Pillage	Zbieranie łupów
+Dialogue	Diálogo	Диалог	会話	对话	Diálogo	대화	Dialogo	Dialog	Dialogue	Dialog
+Quests	Missões	Задания	クエスト	任务	Misiones	퀘스트	Missioni	Quests	Quêtes	Zadania
+Skills	Habilidades	Навыки	スキル	技能	Habilidades	기술	Abilità	Fertigkeiten	Compétences	Umiejętności
+Perks	Vantagens	Способности	パーク	天赋	Ventajas	특전	Talenti	Talente	Atouts	Zdolności
+Spells	Magias	Заклинания	呪文	法术	Hechizos	주문	Incantesimi	Zauber	Sorts	Zaklęcia
+Potions	Poções	Зелья	薬	药水	Pociones	물약	Pozioni	Tränke	Potions	Eliksiry
+Food	Comida	Еда	食料	食物	Comida	음식	Cibo	Nahrung	Nourriture	Jedzenie
+Horses	Cavalos	Лошади	馬	马	Caballos	말	Cavalli	Pferde	Chevaux	Konie
+Vampire	Vampiro	Вампир	吸血鬼	吸血鬼	Vampiro	뱀파이어	Vampiro	Vampir	Vampire	Wampir
+Werewolf	Lobisomem	Оборотень	ウェアウルフ	狼人	Hombre lobo	늑대인간	Lupo mannaro	Werwolf	Loup-garou	Wilkołak
+Mod Configuration	Configuração de Mods	Конфигурация модов	MOD設定	模组配置	Configuración de mods	모드 구성	Configurazione mod	Mod-Konfiguration	Configuration des mods	Konfiguracja modów
+Follower Auto Equip	Equipamento Automático do Seguidor	Автоматическое оснащение	フォロワー自動装備	随从自动装备	Equipamiento automático de seguidores	동료 자동 장비	Equipaggiamento automatico dei seguaci	Automatische Begleiter-Ausrüstung	Équipement automatique des compagnons	Automatyczne wyposażenie towarzyszy
+Follower Auto Instinct	Instinto Automático do Seguidor	Автоматический инстинкт	フォロワー自動本能	随从自动本能	Instinto automático de seguidores	동료 자동 본능	Istinto automatico dei seguaci	Automatischer Begleiter-Instinkt	Instinct automatique des compagnons	Automatyczny instynkt towarzyszy

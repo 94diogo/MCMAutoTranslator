@@ -19,6 +19,7 @@ namespace mcmat::text
 		kItalian,
 		kGerman,
 		kFrench,
+		kPolish,  // 1.8: target only; no Polish text is ever a source (see IsPolish)
 	};
 
 	// What a piece of text looks like, counted over its letters and words.

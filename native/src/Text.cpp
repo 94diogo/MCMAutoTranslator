@@ -578,6 +578,32 @@ namespace mcmat::text
 			return a_t.frenchHits > 0 ? a_t.frOnly + a_t.frMarks : 0;
 		}
 
+		// Polish-only letters (U+0104-U+0107, U+0118/0119, U+0141-0144, U+015A/015B, U+0179-017C).
+		// The Latin languages of the mod, and English, never write them.
+		bool HasPolishLetter(std::string_view a_text)
+		{
+			for (std::size_t i = 0; i + 1 < a_text.size(); ++i) {
+				const auto lead = static_cast<unsigned char>(a_text[i]);
+				if (lead != 0xC4 && lead != 0xC5) {
+					continue;
+				}
+				const auto cont = static_cast<unsigned char>(a_text[i + 1]);
+				if ((cont & 0xC0) != 0x80) {
+					continue;
+				}
+				const int cp = ((lead & 0x1F) << 6) | (cont & 0x3F);
+				switch (cp) {
+				case 0x104: case 0x105: case 0x106: case 0x107: case 0x118: case 0x119:
+				case 0x141: case 0x142: case 0x143: case 0x144: case 0x15A: case 0x15B:
+				case 0x179: case 0x17A: case 0x17B: case 0x17C:
+					return true;
+				default:
+					break;
+				}
+			}
+			return false;
+		}
+
 		// Any trace of French in a line ("du", "ç", "l'"): a page judged French may decide
 		// only for such a line, never for "Daedric War Axe".
 		bool FrenchTrace(const Tally& a_t)
@@ -736,7 +762,7 @@ namespace mcmat::text
 			break;
 		}
 
-		const auto model = a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : german ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
+		const auto model = a_target == Lang::kPolish ? "en-pl"sv : a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : german ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -749,7 +775,7 @@ namespace mcmat::text
 	namespace
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
-			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench };
+			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -772,6 +798,8 @@ namespace mcmat::text
 				return "de"sv;
 			case Lang::kFrench:
 				return "fr"sv;
+			case Lang::kPolish:
+				return "pl"sv;
 			default:
 				return "pt"sv;
 			}
@@ -1025,6 +1053,11 @@ namespace mcmat::text
 
 	std::string_view PickModel(std::string_view a_text, Lang a_target, const Tally& a_context)
 	{
+		// Polish is a target only (1.8): a text with a Polish-only letter is never a source,
+		// for any package. No other language of the mod writes these letters.
+		if (HasPolishLetter(a_text)) {
+			return {};
+		}
 		if (const auto model = PickFromEnglish(a_text, a_target, a_context); !model.empty()) {
 			return model;
 		}
@@ -1273,7 +1306,11 @@ namespace mcmat::text
 		static constexpr std::string_view it[] = { "(Traduzione)", "Traduzione", "(in inglese)", "(In inglese)", "In inglese", "in inglese" };
 		static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
 		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
+		static constexpr std::string_view pl[] = { "(Tłumaczenie)", "Tłumaczenie", "(po angielsku)", "(Po angielsku)", "Po angielsku", "po angielsku" };
 		switch (a_target) {
+		case Lang::kPolish:
+			tails = pl;
+			break;
 		case Lang::kSpanish:
 			tails = es;
 			break;

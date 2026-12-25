@@ -1,1 +1,1 @@
-Translates the MCM of every mod into the language you play in. Automatic, offline, done once. Reads menus in Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean, Italian, German, French and English, and writes them in yours.
+Translates the MCM of every mod into the language you play in: Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean, Italian, German, French, English or Polish. Automatic, offline, done once.

@@ -4,7 +4,7 @@ Translation models from Mozilla's Firefox Translations project (https://github.c
 
 Licence: **Mozilla Public License 2.0** (MPL-2.0, https://www.mozilla.org/MPL/2.0/). The files are redistributed unmodified (only gunzipped and renamed); keep this file with them.
 
-Registry: https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json (generated 2026-12-19T00:45:54Z).
+Registry: https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json (generated 2026-12-24T00:44:16Z).
 Variant rule: the one Firefox ships on desktop (`Release Desktop`, else `Release`; between two `Release` variants, base-memory).
 Downloaded with `translator/tools/fetch_models.py`.
 
@@ -235,5 +235,18 @@ Variant: `base-memory`, release status: `Release`. Unique files total: 35.5 MB u
 | `fr-en/vocab.src.spm` | `vocab.fren.spm.gz` | 814404 | 409706 | `783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/vocab.fren.spm.gz |
 | `fr-en/vocab.trg.spm` | `vocab.fren.spm.gz` | 814404 | 409706 | `783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/vocab.fren.spm.gz |
 | `fr-en/lex.bin` | `lex.50.50.fren.s2t.bin.gz` | 4824120 | 2649934 | `87c6752ea908f5f0347c10ac0cf7d80d9c2f4f20c81c90168f3e8230b56d4440` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/fr-en/retrain_hr_EFgIftH_RrCyzl5gjemVNg/exported/lex.50.50.fren.s2t.bin.gz |
+
+`vocab.src.spm` and `vocab.trg.spm` are the same shared vocabulary file, stored twice.
+
+## en-pl
+
+Variant: `base-memory`, release status: `Release`. Unique files total: 34.3 MB uncompressed.
+
+| File | Original name | Bytes | Download bytes (.gz) | SHA-256 | URL |
+| --- | --- | ---: | ---: | --- | --- |
+| `en-pl/model.bin` | `model.enpl.intgemm.alphas.bin.gz` | 31561787 | 22577447 | `b0b59716bcc8f46b8dc6ab5c32a2732acaad42a5a6d9ae9b472526a1bb0d71d4` (matches registry hash) | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/model.enpl.intgemm.alphas.bin.gz |
+| `en-pl/vocab.src.spm` | `vocab.enpl.spm.gz` | 821612 | 413194 | `2000f182efa8ce5f69bc3f9e574666b5bc2c0af684eedd32f69d15aa9021ea85` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/vocab.enpl.spm.gz |
+| `en-pl/vocab.trg.spm` | `vocab.enpl.spm.gz` | 821612 | 413194 | `2000f182efa8ce5f69bc3f9e574666b5bc2c0af684eedd32f69d15aa9021ea85` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/vocab.enpl.spm.gz |
+| `en-pl/lex.bin` | `lex.50.50.enpl.s2t.bin.gz` | 3540052 | 1874327 | `d7d7b364673f633763c9f8f2e8ee9c7a184e92f4086e8b84abe870a2a8dbe5d5` | https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/lex.50.50.enpl.s2t.bin.gz |
 
 `vocab.src.spm` and `vocab.trg.spm` are the same shared vocabulary file, stored twice.

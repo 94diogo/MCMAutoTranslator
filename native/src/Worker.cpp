@@ -78,6 +78,8 @@ namespace mcmat::worker
 				return "Traduzione degli MCM completata: {} mod"sv;
 			case text::Lang::kGerman:
 				return "Übersetzung der MCMs abgeschlossen: {} Mods"sv;
+			case text::Lang::kPolish:
+				return "Tłumaczenie MCM zakończone: {}"sv;
 			case text::Lang::kFrench:
 				return "Traduction des MCM terminée : {} mods"sv;
 			default:
@@ -104,6 +106,8 @@ namespace mcmat::worker
 				return "Traduzione MCM: {} su {} testi"sv;
 			case text::Lang::kGerman:
 				return "MCMs werden übersetzt: {} von {} Texten"sv;
+			case text::Lang::kPolish:
+				return "Tłumaczenie MCM: {} z {} tekstów"sv;
 			case text::Lang::kFrench:
 				return "Traduction des MCM : {} sur {} textes"sv;
 			default:
@@ -132,6 +136,8 @@ namespace mcmat::worker
 				return "MCMs werden übersetzt. Läuft bei pausiertem Spiel weiter."sv;
 			case text::Lang::kFrench:
 				return "Traduction des MCM en cours. Elle continue quand le jeu est en pause."sv;
+			case text::Lang::kPolish:
+				return "Tłumaczenie MCM trwa. Działa przy wstrzymanej grze."sv;
 			default:
 				return "Traduzindo MCMs. Continua com o jogo pausado."sv;
 			}
@@ -282,9 +288,14 @@ namespace mcmat::worker
 			std::size_t                     done = 0;
 			auto                            lastSave = std::chrono::steady_clock::now();
 
+			bool busyOn = false;  // set when this worker signals the event, cleared when it resets it
+
 			for (;;) {
 				if (store::Pending() == 0) {
-					SetBusy(false);
+					if (busyOn) {
+							SetBusy(false);  // only when this worker set it: a test or the SMAT side may own the event
+							busyOn = false;
+						}
 					if (done > 0) {
 						// Nothing here may end the worker: the work itself is done.
 						try {
@@ -314,6 +325,7 @@ namespace mcmat::worker
 				}
 
 				SetBusy(true);
+					busyOn = true;
 				WaitAllowed(true);
 				auto jobs = store::Take(kBatch);
 				if (jobs.empty()) {
