@@ -303,6 +303,10 @@ namespace mcmat::text
 		kana += a_rhs.kana;
 		cjk += a_rhs.cjk;
 		hangul += a_rhs.hangul;
+		arabic += a_rhs.arabic;
+		urduMarks += a_rhs.urduMarks;
+		arabicMarks += a_rhs.arabicMarks;
+		devanagari += a_rhs.devanagari;
 		words += a_rhs.words;
 		englishHits += a_rhs.englishHits;
 		portugueseHits += a_rhs.portugueseHits;
@@ -514,6 +518,19 @@ namespace mcmat::text
 			}
 			if (cp >= 0x0400 && cp <= 0x052F) {
 				++tally.cyrillic;
+			} else if ((cp >= 0x0620 && cp <= 0x064A) || (cp >= 0x066E && cp <= 0x06D3)) {
+				// Arabic letters (1.9): Urdu writes the same script with its own letters.
+				static constexpr std::u32string_view urdu = U"ٹڈڑںےہھۓیکگچپ";
+				static constexpr std::u32string_view arab = U"يىةك";
+				++tally.arabic;
+				if (urdu.find(cp) != std::u32string_view::npos) {
+					++tally.urduMarks;
+				}
+				if (arab.find(cp) != std::u32string_view::npos) {
+					++tally.arabicMarks;
+				}
+			} else if (cp >= 0x0900 && cp <= 0x097F) {
+				++tally.devanagari;  // Devanagari (1.9): Marathi's script
 			} else if ((cp >= 0x3040 && cp <= 0x30FF) || (cp >= 0x31F0 && cp <= 0x31FF)) {
 				++tally.kana;
 				if (cp != 0x30FB && cp != 0x30FC) {
@@ -635,6 +652,10 @@ namespace mcmat::text
 				return "ru-en"sv;
 			}
 			if (t.cjk >= 2 && t.cyrillic == 0 && t.hangul == 0) {
+				// 1.9: traditional forms and no simplified or Japanese ones: the traditional model.
+				if (t.tradMarks > 0 && t.zhMarks == 0 && t.jaMarks == 0) {
+					return "zh_hant-en"sv;
+				}
 				return "zh-en"sv;
 			}
 			// Korean may carry a few Chinese characters (hanja) among the hangul.
@@ -758,6 +779,14 @@ namespace mcmat::text
 			return "en-zh"sv;
 		case Lang::kKorean:
 			return "en-ko"sv;
+		case Lang::kArabic:
+			return "en-ar"sv;
+		case Lang::kUrdu:
+			return "en-ur"sv;
+		case Lang::kMarathi:
+			return "en-mr"sv;
+		case Lang::kChineseTraditional:
+			return "en-zh_hant"sv;
 		default:
 			break;
 		}
@@ -775,7 +804,8 @@ namespace mcmat::text
 	namespace
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
-			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish };
+			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish,
+			                      Lang::kArabic, Lang::kUrdu, Lang::kMarathi, Lang::kChineseTraditional };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -800,6 +830,14 @@ namespace mcmat::text
 				return "fr"sv;
 			case Lang::kPolish:
 				return "pl"sv;
+			case Lang::kArabic:
+				return "ar"sv;
+			case Lang::kUrdu:
+				return "ur"sv;
+			case Lang::kMarathi:
+				return "mr"sv;
+			case Lang::kChineseTraditional:
+				return "zh_hant"sv;
 			default:
 				return "pt"sv;
 			}
@@ -970,11 +1008,21 @@ namespace mcmat::text
 
 		std::optional<Lang> SourceLanguage(std::string_view a_text, const Tally& t, const Tally& a_context, Lang a_target)
 		{
+			// 1.9: the scripts of the new languages. Arabic letters are Urdu's too; only
+			// Urdu's own letters make it Urdu. Devanagari is Marathi's (Hindi would count here).
+			// A line mixing scripts ("Iron Sword مرحبا") keeps the old rules: its Latin part decides.
+			const int latinLetters = t.asciiLetters + t.latinExtended;
+			if (t.arabic >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.devanagari == 0) {
+				return t.urduMarks > t.arabicMarks ? Lang::kUrdu : Lang::kArabic;
+			}
+			if (t.devanagari >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic == 0) {
+				return Lang::kMarathi;
+			}
 			// Japanese never writes the simplified forms: "显示の伤害" is Chinese with a
 			// stray の, left as it is.
 			// For Chinese players one kana is not enough ("魔法の力" in a title).
 			if (t.kanaOnly > 0 && t.cyrillic == 0 && t.hangul == 0) {
-				if (t.zhMarks > 0 || (a_target == Lang::kChinese && t.kanaOnly < 2)) {
+				if (t.zhMarks > 0 || ((a_target == Lang::kChinese || a_target == Lang::kChineseTraditional) && t.kanaOnly < 2)) {
 					return std::nullopt;
 				}
 				return Lang::kJapanese;
@@ -990,15 +1038,16 @@ namespace mcmat::text
 				// Kanji alone: the forms only one of the two languages writes decide,
 				// then the page (kana around it is Japanese). Traditional Chinese is
 				// left as it is: the Chinese model reads simplified only.
+				// 1.9: traditional forms and none of the simplified or Japanese ones: traditional Chinese.
 				if (t.tradMarks > 0) {
-					return std::nullopt;
+					return t.zhMarks == 0 && t.jaMarks == 0 ? std::optional<Lang>(Lang::kChineseTraditional) : std::nullopt;
 				}
 				if (t.zhMarks != t.jaMarks) {
 					return t.zhMarks > t.jaMarks ? Lang::kChinese : Lang::kJapanese;
 				}
 				// Japanese and Chinese players: kanji they can read may be their own
 				// language; only the text itself may say otherwise.
-				if (a_target == Lang::kJapanese || a_target == Lang::kChinese) {
+				if (a_target == Lang::kJapanese || a_target == Lang::kChinese || a_target == Lang::kChineseTraditional) {
 					return std::nullopt;
 				}
 				if (a_context.zhMarks != a_context.jaMarks) {
@@ -1089,7 +1138,7 @@ namespace mcmat::text
 				return;
 			}
 			const Tally t = Count(current);
-			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul > 0;
+			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari > 0;
 			pieces.push_back({ std::move(current), hasLetters });
 			current.clear();
 		};
@@ -1307,7 +1356,23 @@ namespace mcmat::text
 		static constexpr std::string_view de[] = { "(Übersetzung)", "Übersetzung", "(auf Englisch)", "(Auf Englisch)", "Auf Englisch", "auf Englisch" };
 		static constexpr std::string_view fr[] = { "(Traduction)", "Traduction", "(en anglais)", "(En anglais)", "En anglais", "en anglais" };
 		static constexpr std::string_view pl[] = { "(Tłumaczenie)", "Tłumaczenie", "(po angielsku)", "(Po angielsku)", "Po angielsku", "po angielsku" };
+		static constexpr std::string_view ar[] = { "(ترجمة)", "ترجمة", "(بالإنجليزية)", "(باللغة الإنجليزية)", "بالإنجليزية" };
+		static constexpr std::string_view ur[] = { "(ترجمہ)", "ترجمہ", "(انگریزی میں)", "انگریزی میں" };
+		static constexpr std::string_view mr[] = { "(भाषांतर)", "भाषांतर", "(इंग्रजीत)", "इंग्रजीत" };
+		static constexpr std::string_view zhHant[] = { "(翻譯)", "翻譯", "(英文)", "（英文）" };
 		switch (a_target) {
+		case Lang::kArabic:
+			tails = ar;
+			break;
+		case Lang::kUrdu:
+			tails = ur;
+			break;
+		case Lang::kMarathi:
+			tails = mr;
+			break;
+		case Lang::kChineseTraditional:
+			tails = zhHant;
+			break;
 		case Lang::kPolish:
 			tails = pl;
 			break;

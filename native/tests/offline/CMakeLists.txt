@@ -11,4 +11,4 @@ add_executable(mcmat_offline main.cpp
 target_include_directories(mcmat_offline PRIVATE ../../src)
 target_compile_definitions(mcmat_offline PRIVATE MCMAT_OFFLINE)
 target_compile_options(mcmat_offline PRIVATE /W4 /permissive- /utf-8 /FIPCH.h)
-target_link_libraries(mcmat_offline PRIVATE lz4::lz4 spdlog::spdlog)
+target_link_libraries(mcmat_offline PRIVATE lz4::lz4 spdlog::spdlog bcrypt)

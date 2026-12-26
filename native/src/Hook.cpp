@@ -382,6 +382,18 @@ namespace mcmat::hook
 				case text::Lang::kPolish:
 					format = "MCM Auto Translator: zostało {} tekstów. Otwórz stronę ponownie, aby zobaczyć tłumaczenie."sv;
 					break;
+				case text::Lang::kArabic:
+					format = "MCM Auto Translator: تبقى {} نصوص. أعد فتح الصفحة لرؤية الترجمة."sv;
+					break;
+				case text::Lang::kUrdu:
+					format = "MCM Auto Translator: {} متن باقی ہیں۔ ترجمہ دیکھنے کے لیے صفحہ دوبارہ کھولیں۔"sv;
+					break;
+				case text::Lang::kMarathi:
+					format = "MCM Auto Translator: {} मजकूर बाकी आहेत. भाषांतर पाहण्यासाठी पृष्ठ पुन्हा उघडा."sv;
+					break;
+				case text::Lang::kChineseTraditional:
+					format = "MCM Auto Translator: 還剩 {} 段文字。重新打開頁面即可看到翻譯。"sv;
+					break;
 				default:
 					format = "MCM Auto Translator: faltam {} textos. Reabra a página para ver a tradução."sv;
 					break;

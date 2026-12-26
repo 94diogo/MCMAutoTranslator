@@ -80,6 +80,14 @@ namespace mcmat::worker
 				return "Übersetzung der MCMs abgeschlossen: {} Mods"sv;
 			case text::Lang::kPolish:
 				return "Tłumaczenie MCM zakończone: {}"sv;
+			case text::Lang::kArabic:
+				return "اكتملت ترجمة قوائم MCM: {} مود"sv;
+			case text::Lang::kUrdu:
+				return "MCM کا ترجمہ مکمل: {} موڈز"sv;
+			case text::Lang::kMarathi:
+				return "MCM चे भाषांतर पूर्ण: {} मोड"sv;
+			case text::Lang::kChineseTraditional:
+				return "MCM 翻譯完成: {} 個模組"sv;
 			case text::Lang::kFrench:
 				return "Traduction des MCM terminée : {} mods"sv;
 			default:
@@ -108,6 +116,14 @@ namespace mcmat::worker
 				return "MCMs werden übersetzt: {} von {} Texten"sv;
 			case text::Lang::kPolish:
 				return "Tłumaczenie MCM: {} z {} tekstów"sv;
+			case text::Lang::kArabic:
+				return "ترجمة MCM: {} من {} نصًا"sv;
+			case text::Lang::kUrdu:
+				return "MCM کا ترجمہ: {} از {} متن"sv;
+			case text::Lang::kMarathi:
+				return "MCM चे भाषांतर: {} / {} मजकूर"sv;
+			case text::Lang::kChineseTraditional:
+				return "正在翻譯MCM: {} / {}"sv;
 			case text::Lang::kFrench:
 				return "Traduction des MCM : {} sur {} textes"sv;
 			default:
@@ -138,6 +154,14 @@ namespace mcmat::worker
 				return "Traduction des MCM en cours. Elle continue quand le jeu est en pause."sv;
 			case text::Lang::kPolish:
 				return "Tłumaczenie MCM trwa. Działa przy wstrzymanej grze."sv;
+			case text::Lang::kArabic:
+				return "ترجمة قوائم MCM جارية. تستمر عندما تكون اللعبة متوقفة."sv;
+			case text::Lang::kUrdu:
+				return "MCM کا ترجمہ جاری ہے۔ کھیل روکنے پر بھی جاری رہتا ہے۔"sv;
+			case text::Lang::kMarathi:
+				return "MCM चे भाषांतर सुरू आहे. खेळ थांबलेला असतानाही सुरू राहते."sv;
+			case text::Lang::kChineseTraditional:
+				return "正在翻譯MCM,遊戲暫停時繼續。"sv;
 			default:
 				return "Traduzindo MCMs. Continua com o jogo pausado."sv;
 			}

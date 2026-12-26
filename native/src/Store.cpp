@@ -71,6 +71,14 @@ namespace mcmat::store
 				return "fr"sv;
 			case text::Lang::kPolish:
 				return "pl"sv;
+			case text::Lang::kArabic:
+				return "ar"sv;
+			case text::Lang::kUrdu:
+				return "ur"sv;
+			case text::Lang::kMarathi:
+				return "mr"sv;
+			case text::Lang::kChineseTraditional:
+				return "zh_hant"sv;
 			default:
 				return "ptbr"sv;
 			}

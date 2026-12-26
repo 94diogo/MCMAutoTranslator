@@ -16,7 +16,7 @@ namespace mcmat::api
 
 namespace
 {
-	constexpr auto kVersion = "1.8.0"sv;
+	constexpr auto kVersion = "1.9.0"sv;
 
 	void InitLog()
 	{
@@ -87,6 +87,18 @@ namespace
 		}
 		if (language == L"FRENCH") {
 			return Lang::kFrench;
+		}
+		if (language == L"ARABIC") {
+			return Lang::kArabic;
+		}
+		if (language == L"URDU") {
+			return Lang::kUrdu;
+		}
+		if (language == L"MARATHI") {
+			return Lang::kMarathi;
+		}
+		if (language == L"CHINESE_TRADITIONAL") {
+			return Lang::kChineseTraditional;
 		}
 		return std::nullopt;
 	}

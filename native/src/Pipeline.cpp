@@ -63,7 +63,7 @@ namespace mcmat::pipeline
 			(first == "ja-en" || first == "es-en" || first == "pt-en" || first == "it-en" || first == "de-en" || first == "fr-en")) {
 			for (auto& answer : answers) {
 				const auto echo = text::Count(answer);
-				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul > 0) {
+				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul + echo.arabic + echo.devanagari > 0) {
 					answer.clear();
 				}
 			}
@@ -76,7 +76,7 @@ namespace mcmat::pipeline
 			for (std::size_t i = 0; i < answers.size(); ++i) {
 				// An answer still in the source's script is an echo, not English.
 				const auto echo = text::Count(answers[i]);
-				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul > 0) {
+				if (echo.cyrillic + echo.kanaOnly + echo.cjk + echo.hangul + echo.arabic + echo.devanagari > 0) {
 					answers[i].clear();
 				}
 				if (!text::Trim(answers[i]).empty()) {
@@ -141,8 +141,8 @@ namespace mcmat::pipeline
 				}
 				// Only punctuation left ("ㅋㅋㅋ" -> ". . ."): no translation.
 				if (const auto kept = text::Count(result); !result.empty() &&
-					kept.asciiLetters + kept.latinExtended + kept.cyrillic + kept.kana + kept.cjk + kept.hangul == 0 &&
-					sourceTally.asciiLetters + sourceTally.latinExtended + sourceTally.cyrillic + sourceTally.kana + sourceTally.cjk + sourceTally.hangul > 0) {
+					kept.asciiLetters + kept.latinExtended + kept.cyrillic + kept.kana + kept.cjk + kept.hangul + kept.arabic + kept.devanagari == 0 &&
+					sourceTally.asciiLetters + sourceTally.latinExtended + sourceTally.cyrillic + sourceTally.kana + sourceTally.cjk + sourceTally.hangul + sourceTally.arabic + sourceTally.devanagari > 0) {
 					result.clear();
 				}
 				// Judged on the text that will be kept.

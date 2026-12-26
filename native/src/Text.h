@@ -20,6 +20,10 @@ namespace mcmat::text
 		kGerman,
 		kFrench,
 		kPolish,  // 1.8: target only; no Polish text is ever a source (see IsPolish)
+		kArabic,              // 1.9: Arabic script; ar-en / en-ar
+		kUrdu,                // 1.9: Arabic script with Urdu letters; ur-en / en-ur
+		kMarathi,             // 1.9: Devanagari; mr-en / en-mr
+		kChineseTraditional,  // 1.9: traditional Chinese; zh_hant-en / en-zh_hant
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -31,6 +35,10 @@ namespace mcmat::text
 		int kana = 0;
 		int cjk = 0;
 		int hangul = 0;
+		int arabic = 0;          // Arabic-script letters (Arabic, Urdu)
+		int urduMarks = 0;       // ٹ ڈ ڑ ں ے ہ ھ ۓ: Urdu letters
+		int arabicMarks = 0;     // ي ى ة ك: Arabic letters Urdu does not write
+		int devanagari = 0;      // Devanagari letters (Marathi)
 		int words = 0;
 		int englishHits = 0;     // words from the English list
 		int portugueseHits = 0;  // words from the Portuguese list
