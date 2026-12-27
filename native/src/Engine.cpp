@@ -22,7 +22,6 @@ namespace mcmat::engine
 	{
 		enum class Backend
 		{
-			kUndecided,
 			kCore,
 			kLegacy,
 			kNone,
@@ -39,7 +38,7 @@ namespace mcmat::engine
 		{
 			std::filesystem::path                    modDir;
 			std::filesystem::path                    coreDir;  // Data\SKSE\Plugins\TranslationCore
-			Backend                                  backend = Backend::kUndecided;
+			bool                                     announcedLegacy = false;
 
 			// Core.
 			HMODULE                                  dll = nullptr;
@@ -139,23 +138,23 @@ namespace mcmat::engine
 			return true;
 		}
 
-		Backend ChooseBackend()
+		// Core first, for the pair asked. A core folder that does not have this pair (for example the
+		// Arabic core next to an older pt-BR package) does not stop the pair: the mod's own engine answers.
+		Backend ChooseBackend(const std::string& a_name)
 		{
 			auto& s = S();
-			if (s.backend != Backend::kUndecided) {
-				return s.backend;
-			}
 			std::error_code ec;
-			if (std::filesystem::exists(s.coreDir / L"TranslationCore.dll", ec) && LoadCore()) {
-				s.backend = Backend::kCore;
-			} else if (LoadLegacy()) {
-				s.backend = Backend::kLegacy;
-				spdlog::warn("engine: Auto Translation Core not found, using the mod's own engine");
-			} else {
-				s.backend = Backend::kNone;
-				spdlog::error("engine: no translation engine (Auto Translation Core or the mod's own engine); translation is off");
+			if (std::filesystem::exists(s.coreDir / L"models" / Utf8(a_name) / L"model.bin", ec) && LoadCore()) {
+				return Backend::kCore;
 			}
-			return s.backend;
+			if (LoadLegacy()) {
+				if (!s.announcedLegacy) {
+					s.announcedLegacy = true;
+					spdlog::info("engine: {} answered by the mod's own engine (no core for this pair)", a_name);
+				}
+				return Backend::kLegacy;
+			}
+			return Backend::kNone;
 		}
 
 		std::uintmax_t ExpectedSize(std::string_view a_name);
@@ -479,12 +478,13 @@ namespace mcmat::engine
 			return Result::kOk;
 		}
 		const std::string name(a_model);
-		switch (ChooseBackend()) {
+		switch (ChooseBackend(name)) {
 		case Backend::kCore:
 			return TranslateCore(name, a_in, a_out);
 		case Backend::kLegacy:
 			return TranslateLegacy(name, a_in, a_out);
 		default:
+			spdlog::error("engine: no engine has the pair {} (core or the mod's own); translation is off for it", name);
 			return Result::kUnavailable;
 		}
 	}
