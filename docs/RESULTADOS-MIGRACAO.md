@@ -76,6 +76,7 @@ Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, 
 
 ## 9. Etapa 3 (pacotes do núcleo, 27/12)
 
+- Correção: a DLL dos pacotes é a mesma de 0.1.1 (sha256 74d74ee1, confirmado pelo Core). A versão 0.2.0 depende de decisão do autor.
 - Os 19 pacotes foram gerados como 0.2.0 em `releases\<código>\TranslationCore-<código>-0.2.0.zip` (fora do Git, nada publicado no Nexus).
 - Pares: os 10 `en-X` que faltavam (pt, ru, ja, zh, es, ko, it, de, fr, pl) vieram do MCM, conferidos por tamanho e SHA-256 contra o registro do MCM. Os 8 idiomas novos já tinham os pares.
 - `tools/teste_pacote_nucleo.py`: 19 de 19 OK. Confere FOMOD, caminhos, ausência de lex.bin, pares, hashes contra manifest, DLL do zip igual à de `native/build`, e tradução ar-en com a DLL extraída do próprio zip.

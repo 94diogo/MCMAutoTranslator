@@ -49,7 +49,7 @@ Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2)
 
 ## D7 - Pacotes do núcleo: versão 0.2.0 para os 19 idiomas (27/12/2026)
 
-- Os 19 zips saem como 0.2.0. Os 8 idiomas novos estavam em 0.1.x (publicados no Nexus, 0.1.4 com a DLL 0.1.1). A DLL atual tem a proteção de tokens (f7f6af8), então a versão muda.
+- Os 19 zips saem como 0.2.0. CORREÇÃO (27/12, após verificação do Core): a DLL não mudou. A DLL do build atual (sha256 74d74ee1...) é a mesma dentro do zip 0.1.1, que já tem a proteção de tokens. A versão 0.2.0 é só número de versão, não exigência da DLL. Pendente de decisão do autor: manter 0.2.0 ou voltar para 0.1.x (os 8 idiomas novos já estão publicados em 0.1.4).
 - Os 19 zips estão em `releases\<código>\` (fora do Git). Não foram copiados para a pasta de scratchpad: são 19 × 460 MB.
 - Nada foi publicado no Nexus.
 
