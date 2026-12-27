@@ -73,3 +73,16 @@ Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, 
 - Limitações: T16 troca entre dois núcleos ainda não foi testada (só existe en-ar no núcleo de teste). O instalador foi simulado por `tools/teste_unico.py`, não rodado no Vortex/MO2. Os testes T1 a T9 e T19 ficam para a Etapa 5.
 - 2.4: descrição e changelog em `releases/2.0.0/upload/` (descrição revisada pelo linkedin-humanizer, modo strict; poucas trocas). Nada publicado.
 - Pendências para o autor: publicação do Core de 11 idiomas (Etapa 3) antes de qualquer arquivo novo do MAT; a descrição diz que todo idioma precisa do Core.
+
+## 9. Etapa 3 (pacotes do núcleo, 27/12)
+
+- Os 19 pacotes foram gerados como 0.2.0 em `releases\<código>\TranslationCore-<código>-0.2.0.zip` (fora do Git, nada publicado no Nexus).
+- Pares: os 10 `en-X` que faltavam (pt, ru, ja, zh, es, ko, it, de, fr, pl) vieram do MCM, conferidos por tamanho e SHA-256 contra o registro do MCM. Os 8 idiomas novos já tinham os pares.
+- `tools/teste_pacote_nucleo.py`: 19 de 19 OK. Confere FOMOD, caminhos, ausência de lex.bin, pares, hashes contra manifest, DLL do zip igual à de `native/build`, e tradução ar-en com a DLL extraída do próprio zip.
+- `tools/simula_fomod.py`: 19 de 19 OK, todos os cenários de origem.
+- Golden de en-pt do núcleo: 40 de 43 linhas iguais à referência. As 3 diferentes são as da decisão D2 (proteção de tokens), sem mudança nova.
+- Lote (item H): decisão D10, 10 linhas por chamada.
+- Correções feitas nas ferramentas durante a etapa, no repositório do núcleo (commit d72f8f4 no branch migracao-core, enviado ao GitHub):
+  - `teste_pacote_nucleo.py` e `simula_fomod.py` exigiam en-en e pl-en. Agora a regra é por destino.
+  - `simula_fomod.py` lia o plugin da fonte opcional como se fosse uma origem.
+- Limitações: os testes de pacote e de simulação não rodam o instalador de verdade (Vortex/MO2). Os textos do instalador nos 9 idiomas antigos não foram revisados (D9).

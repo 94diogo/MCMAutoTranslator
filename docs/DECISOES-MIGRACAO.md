@@ -46,3 +46,25 @@ Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2)
 ## D6 - Polonês: fontconfig só na opção polonesa (27/12/2026)
 
 - A pasta `Interface\fontconfig.txt` (fonts_pl.swf) entra só quando a pessoa escolhe polonês. Assim o comportamento de 1.8.1 não muda para os outros idiomas.
+
+## D7 - Pacotes do núcleo: versão 0.2.0 para os 19 idiomas (27/12/2026)
+
+- Os 19 zips saem como 0.2.0. Os 8 idiomas novos estavam em 0.1.x (publicados no Nexus, 0.1.4 com a DLL 0.1.1). A DLL atual tem a proteção de tokens (f7f6af8), então a versão muda.
+- Os 19 zips estão em `releases\<código>\` (fora do Git). Não foram copiados para a pasta de scratchpad: são 19 × 460 MB.
+- Nada foi publicado no Nexus.
+
+## D8 - Origens sem teste de qualidade ficam fora do FOMOD (27/12/2026)
+
+- Bengali, hindi, indonésio e turco (`tiny`) não entram como origem em nenhum pacote. ROTEIRO-ONDAS.md pede teste de qualidade antes de publicar. Os pares X-en continuam no núcleo.
+- Quando o teste for feito, a lista muda em um lugar só: `EM_DESENVOLVIMENTO` em `tools/gera_pacote_nucleo.py`.
+
+## D9 - Textos do instalador dos 9 idiomas antigos sem revisor nativo (27/12/2026)
+
+- Os textos do FOMOD de pt, ru, ja, zh, es, ko, it, de e fr foram escritos por mim, no mesmo formato dos textos dos 8 idiomas novos. Inglês e polonês também. Nenhum foi revisado por falante nativo.
+- Risco: frase estranha no instalador. Quem revisar pode trocar em `TEXTOS` de `tools/gera_pacote_nucleo.py` e regerar o zip (são 19 zips de 460 MB, leva uns 10 minutos).
+
+## D10 - Lote de Translate: 10 linhas por chamada (medição 27/12/2026)
+
+- Medido com `tc_translate` no modelo en-pt, em entradas de 1, 10, 42 e 200 linhas (mediana de 3 rodadas). Carga do modelo: 0,13 s. Custo por linha: 9,2 ms.
+- Lote de 10 segura o `apiMutex` cerca de 0,09 s por chamada. Lote de 42, 0,39 s. Lote de 200, 1,84 s.
+- Recomendação: lotes de até 10 linhas no MAT. O número foi medido com as checagens de pacote rodando em paralelo, então é um pouco alto. Medição pelo jogo ainda não feita.
