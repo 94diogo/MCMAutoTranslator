@@ -51,6 +51,7 @@ Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2)
 
 - Os 19 zips saem como 0.2.0. CORREÇÃO (27/12, após verificação do Core): a DLL não mudou. A DLL do build atual (sha256 74d74ee1...) é a mesma dentro do zip 0.1.1, que já tem a proteção de tokens. A versão 0.2.0 é só número de versão, não exigência da DLL. Pendente de decisão do autor: manter 0.2.0 ou voltar para 0.1.x (os 8 idiomas novos já estão publicados em 0.1.4).
 - ATUALIZAÇÃO (27/12, informada pela sessão do Core em nome do autor, não por mensagem direta dele): manter 0.1.x e não usar 0.2.0. Os zips de 0.2.0 em `releases\` precisam ser refeitos com a versão 0.1.x antes de qualquer uso. Confirmar com o autor.
+- ATUALIZAÇÃO 2 (27/12, informada pela sessão do Core, verificada no disco): os 11 pacotes ainda não publicados foram refeitos como 0.1.4 (pt, ru, ja, zh, es, ko, it, de, fr, en, pl), com as origens bn, hi, id e tr. Os zips 0.2.0 continuam em `releases\`, sem apagar. Os 8 idiomas novos já publicados em 0.1.4 não foram tocados.
 - Os 19 zips estão em `releases\<código>\` (fora do Git). Não foram copiados para a pasta de scratchpad: são 19 × 460 MB.
 - Nada foi publicado no Nexus.
 
@@ -59,6 +60,7 @@ Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2)
 - Bengali, hindi, indonésio e turco (`tiny`) não entram como origem em nenhum pacote. ROTEIRO-ONDAS.md pede teste de qualidade antes de publicar. Os pares X-en continuam no núcleo.
 - ATUALIZAÇÃO (27/12, informada pela sessão do Core em nome do autor, não por mensagem direta dele): bengali, hindi, indonésio e turco ficam no FOMOD dos pacotes como origem. O motivo para tirá-los era o teste com revisor nativo, que não será feito. A decisão de D8 fica revogada. Consequência para o Core: `EM_DESENVOLVIMENTO` em `tools/gera_pacote_nucleo.py` precisa ser esvaziado e os zips refeitos; isso é do Core. Confirmar com o autor.
 - Histórico (antes da atualização): a regra era tirar essas origens até o teste de qualidade; o teste agora é o sem nativo (D11).
+- ATUALIZAÇÃO 2 (27/12, verificada no disco do Core): `EM_DESENVOLVIMENTO = set()` em `tools/gera_pacote_nucleo.py`, sem commit no Core (alteração no working tree do Core, a cargo da sessão do Core).
 
 ## D9 - Textos do instalador dos 9 idiomas antigos sem revisor nativo (27/12/2026)
 
