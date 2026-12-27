@@ -1,0 +1,6 @@
+W3: Store::Lookup (a chamada que o Web UI faz) com a pasta de teste da Etapa 4 (núcleo en-pt do pacote 0.2.0 + corrections.txt do MCM 2.0.0 em pt).
+Entrada: docs/testes-migracao/golden-pt-BR/entrada-en-42.txt (42 linhas). Referência: golden-anterior-en-pt.txt.
+Respostas: 40 de 42 com tradução. Linhas sem tradução (<none>): 12 (Chance: {1}%), 18 (Dragonborn). A linha 3 (General) volta igual ao inglês no golden e aqui sai 'Geral'.
+Linhas diferentes do golden: 13 de 42 -> [3, 12, 13, 14, 15, 16, 17, 18, 23, 24, 28, 29, 32]
+RESULTADO: DIVERGE do golden (criterio 2 do goal nao cumprido nesta comparacao). Causa ainda nao isolada. Nao verifiquei se o golden de 27/12 usou corrections.txt; a execucao de 27/12 do nucleo deu 39/42 e nao registrou esse ponto.
+Pendente: rodar o golden pt-BR com o mesmo corrections.txt para separar efeito de correcoes e efeito do nucleo; investigar por que 'Chance: {1}%' e 'Dragonborn' nao saem do Store.

@@ -48,7 +48,7 @@ cmake --preset release
 cmake --build build/release
 ```
 
-The plugins land in `native\build\release\` (`MCMAutoTranslator.dll` and the optional `MCMAutoTranslator_WebUI.dll`). One build covers SE and AE (Address Library); tested on 1.6.1170.
+The plugins land in `native\build\release\` (`MCMAutoTranslator.dll` and the optional `MCMAutoTranslator_WebUI.dll`). The Web UI add-on needs the main plugin 1.6.0 or newer (the API table it reads is unchanged since 1.9.3). One build covers SE and AE (Address Library); tested on 1.6.1170.
 
 The engine:
 

@@ -1,0 +1,19 @@
+Commit base (1.9.3): cdb472231a3bc742e83856f87950b9befd4f0559
+
+== native/include/MCMAutoTranslatorAPI.h
+   igual ao 1.9.3 (nenhuma linha diferente)
+   struct Api1 (1.9.3): ['std::uint32_t version;', 'bool (*IsReady)();', 'void (*Lookup)(const char* const* texts, std::uint32_t count, LookupResultFn out, void* user);', 'void (*Queue)(const char* const* texts, std::uint32_t count, const char* origin);']
+   struct Api1 (novo):  ['std::uint32_t version;', 'bool (*IsReady)();', 'void (*Lookup)(const char* const* texts, std::uint32_t count, LookupResultFn out, void* user);', 'void (*Queue)(const char* const* texts, std::uint32_t count, const char* origin);']
+   exportações (1.9.3): []
+   exportações (novo):  []
+
+== native/src/Api.cpp
+   igual ao 1.9.3 (nenhuma linha diferente)
+   struct Api1 (1.9.3): None
+   struct Api1 (novo):  None
+   exportações (1.9.3): ['MCMAT_GetApi']
+   exportações (novo):  ['MCMAT_GetApi']
+
+Route exportada pelo principal: NÃO (nenhuma linha)
+
+RESULTADO: tabela e exportações iguais ao 1.9.3 (C2)

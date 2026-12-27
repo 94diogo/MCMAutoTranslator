@@ -193,6 +193,48 @@ int wmain(int argc, wchar_t** argv)
 	store::Load();
 	engine::Init(modDir);
 
+	// MCMAT_LOOKUP_IN=<file> (W3): queues the lines, translates them, then calls Store::Lookup, the call the Web UI
+	// makes. Each answer goes to MCMAT_LOOKUP_OUT, one line per input (<none> when there is no translation).
+	if (const char* lookupIn = std::getenv("MCMAT_LOOKUP_IN")) {
+		std::ifstream            in(lookupIn, std::ios::binary);
+		std::vector<std::string> lines;
+		std::vector<store::Job>  jobs;
+		for (std::string line; std::getline(in, line);) {
+			if (!line.empty() && line.back() == '\r') {
+				line.pop_back();
+			}
+			if (!line.empty()) {
+				lines.push_back(line);
+				jobs.push_back({ line, {}, "webui-lookup" });
+			}
+		}
+		store::QueueScanned(jobs);
+		std::unordered_set<std::string> origins;
+		std::size_t                     done = 0;
+		while (store::Pending() > 0) {
+			auto batch = store::Take(10);
+			if (batch.empty()) {
+				break;
+			}
+			pipeline::TranslateBatch(batch, origins, done);
+		}
+		store::Save();
+		const auto found = store::Lookup(lines, true);
+		std::ofstream out(std::getenv("MCMAT_LOOKUP_OUT"), std::ios::binary);
+		std::size_t   answered = 0;
+		for (std::size_t i = 0; i < lines.size(); ++i) {
+			if (i < found.size() && found[i]) {
+				++answered;
+				out << *found[i] << "\n";
+			} else {
+				out << "<none>\n";
+			}
+		}
+		std::cout << "lookup: " << lines.size() << " texts, translated " << done << ", answered " << answered << "\n";
+		engine::Unload();
+		return 0;
+	}
+
 	// A language no mod ships: every "$KEY" then comes back with its English text.
 	const auto t0 = std::chrono::steady_clock::now();
 	const auto result = scan::Run(dataDir, "ENGLISH", []() { return true; });

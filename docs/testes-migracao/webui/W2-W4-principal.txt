@@ -1,0 +1,10 @@
+OK   MCMAT_GetApi(1) devolve tabela (0x7fff7a96ecb8)
+OK   version = 1 (esperado 1)
+OK   IsReady, Lookup e Queue não nulos
+OK   IsReady() antes de carregar o jogo = False (esperado False)
+OK   Lookup sem store pronto não devolve nada (recebidos: [])
+OK   MCMAT_GetApi(2) devolve nulo (versão desconhecida)
+OK   kernel32.dll (sem MCMAT_GetApi): GetProcAddress devolve nulo, Init registra o erro e sai
+     mensagem que o Init escreve: 'MCM Auto Translator 1.6.0 or newer not found: web pages will not be translated'
+
+RESULTADO: OK
