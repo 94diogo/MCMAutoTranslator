@@ -1,0 +1,42 @@
+Enable
+Disabled
+General
+Debug
+Settings
+Enable follower looting
+Show notifications
+Maximum followers
+Followers will pick up arrows after combat. Requires a save reload.
+Press this key to open the follower menu.
+Default: {0} seconds
+Chance: {1}%
+Gold found: %d
+<font color='#ff0000'>Warning:</font> this cannot be undone.
+This option is not available.\nInstall the required mod first.
+Stamina
+Magicka
+Dragonborn
+Lydia will carry your burdens.
+Only works in Whiterun and other major cities.
+Nether's Follower Framework
+Unequip Armor
+Unequip all armor before Group Use?\\nDefault: {}
+Disables Positioning of the 3D Item.\\nDefault: {}
+This control requires a keyboard mapping.
+Disable Icon Colors
+Disable Positioning
+This key is already mapped to:\\n{}\\n\\nAre you sure you want to continue?
+Hide effects with a remaining time higher than this. 0 to show all.\\nDefault: {}
+Show Button Help
+Follower Equip Control
+Number of items required to trigger quantity menu, or 0 to disable it.\\nDefault: {}
+Follower Loot
+The Dragonborn's Bestiary
+SLOP Follower Framework
+Follower Tactics
+Follower Forage
+Walk With Me
+Dynamic Follower Banter
+Ajustar o Follower Loot
+Paths of the Companion
+O Follower Auto Equip cuida disso

@@ -57,3 +57,10 @@ Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, 
 4. Núcleo ausente: tirar a pasta `TranslationCore`; o jogo não pode travar; aparece aviso curto (até 50 caracteres).
 5. Troca de idioma no meio da sessão (T16).
 6. Web UI com Prisma UI e Magelight UI (W2 e W3 no jogo).
+
+
+## 7. Etapa 1 (golden pt-BR, 27/12)
+
+- 1.1 feito parcialmente: ponte 42/42 iguais ao golden anterior. Núcleo 39/42. Detalhe em `docs/testes-migracao/golden-pt-BR/RESULTADO.txt`.
+- 1.2: a causa do desvio está no núcleo (proteção de tokens, `f7f6af8`), não no Pipeline, Text ou Store. Não corrigido por opção conservadora; decisão D2 pendente de aprovação.
+- Bloqueio: critério 1 do goal (golden com núcleo igual) fica aberto até o autor decidir D2.

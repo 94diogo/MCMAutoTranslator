@@ -1,0 +1,30 @@
+Etapa 1 - golden pt-BR (42 linhas do MCM, en -> pt)
+Data: 2026-12-27
+
+Hashes (SHA-256 do arquivo com fim de linha LF):
+golden-anterior-en-pt.txt c64675cf0f0025e1421ac034a0b3eb4ae86c5bf36964e904f27b7291cba78e33
+saida-ponte-en-pt.txt c64675cf0f0025e1421ac034a0b3eb4ae86c5bf36964e904f27b7291cba78e33
+saida-nucleo-en-pt.txt 18e34334872221447ab2e1cf19077224e39667975ac07b41c4409029652f019c
+
+Resultado:
+- Ponte (núcleo ausente, motor próprio): 42/42 iguais ao golden anterior. OK.
+- Núcleo presente (en-pt staged, TranslationCore.dll de native/build do Core, compilada em 26/12 21:38; o commit f7f6af8 é de 21:39. A diferença só aparece nas linhas com token, o que indica que a DLL já tem a proteção): 39/42 iguais. 3 diferentes.
+
+Linhas diferentes (núcleo x golden):
+  13
+    golden: O ouro encontrado: %d
+    nucleo: Ouro encontrado: %d
+  23
+    golden: Desequipar toda a armadura antes de Uso do Grupo?\\nPadrão: {}
+    nucleo: Desequipar todas as armaduras antes do uso do grupo?\\nPadrão: {}
+  28
+    golden: Esta chave já está mapeada para:\\n{}\\n\\nVocê tem certeza que deseja continuar?
+    nucleo: Esta chave já está mapeada para:\\n{}\\n\\nCertamente você quer continuar?
+
+Causa: todas as 3 linhas têm token protegido (%d ou {}). Das 8 linhas com token, 5 saem iguais; as 34 sem token saem iguais.
+Commit do núcleo que muda isso: f7f6af8 (26/12, 'protege %s, %d, $Chave e {} na tradução'). O golden de en-pt não foi regenerado nesse commit (só ar, ur, mr, zh_hant).
+
+Qualidade (leitura própria, não é teste no jogo):
+  - 'Desequipar toda a armadura antes de Uso do Grupo?' (ponte) x 'Desequipar todas as armaduras antes do uso do grupo?' (núcleo): núcleo melhor.
+  - 'Você tem certeza que deseja continuar?' (ponte) x 'Certamente você quer continuar?' (núcleo): ponte melhor. Frase estranha.
+  - 'O ouro encontrado: %d' (ponte) x 'Ouro encontrado: %d' (núcleo): equivalentes.

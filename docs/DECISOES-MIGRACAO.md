@@ -17,3 +17,11 @@ Regras da ponte:
 - Os dois caminhos ficam atrás da mesma interface `mcmat::engine::Translate`.
 
 Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2).
+
+
+## D2 - Golden pt-BR: núcleo difere da ponte em 3 linhas (27/12/2026)
+
+- Evidência: `docs/testes-migracao/golden-pt-BR/RESULTADO.txt`. Ponte = golden anterior (42/42). Núcleo = 39/42.
+- Causa: a proteção de tokens do núcleo (`f7f6af8`, 26/12). As 3 linhas diferentes têm `%d` ou `{}`. O golden de en-pt não foi regenerado depois desse commit.
+- Opção conservadora adotada: não mudar o núcleo nem o golden nesta etapa. A ponte fica igual ao golden anterior.
+- Pendente de aprovação do autor: (a) aceitar a proteção e regenerar o golden de en-pt, ou (b) reverter a proteção só para `{}`. A linha 28 ficou pior ("Certamente você quer continuar?"), por isso não é troca automática.

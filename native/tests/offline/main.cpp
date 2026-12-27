@@ -79,6 +79,21 @@ static int EngineProbe(const std::filesystem::path& a_modDir)
 	std::vector<std::string>       out;
 	const char*                    pairEnv = std::getenv("MCMAT_PROBE_PAIR");
 	const std::string              pair = pairEnv ? pairEnv : "en-pt";
+	// MCMAT_GOLDEN_IN=<file>: translate every line of the file in one call; the output file gets one line per input.
+	if (const char* goldenIn = std::getenv("MCMAT_GOLDEN_IN")) {
+		std::ifstream                in(goldenIn, std::ios::binary);
+		std::vector<std::string>     lines;
+		for (std::string line; std::getline(in, line);) {
+			if (!line.empty() && line.back() == '\r') line.pop_back();
+			lines.push_back(line);
+		}
+		if (!lines.empty() && lines[0].rfind("\xEF\xBB\xBF", 0) == 0) lines[0].erase(0, 3);
+		const auto r = engine::Translate(pair, lines, out);
+		std::ofstream golden(std::getenv("MCMAT_GOLDEN_OUT"), std::ios::binary);
+		for (const auto& text : out) golden << text << "\n";
+		std::cout << "golden pair=" << pair << " inputs=" << lines.size() << " outputs=" << out.size() << " result=" << static_cast<int>(r) << "\n";
+		return r == engine::Result::kOk ? 0 : 1;
+	}
 	const auto                     result = engine::Translate(pair, in, out);
 	std::cout << "pair=" << pair << "\n";
 	std::cout << "result=" << static_cast<int>(result) << " (0 ok, 1 unavailable, 2 failed)\n";

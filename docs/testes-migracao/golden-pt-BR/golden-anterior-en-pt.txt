@@ -1,0 +1,42 @@
+Ativar
+Desativado
+General
+Depuração
+Configurações
+Habilitar saques de seguidores
+Mostrar notificações
+Seguidores máximos
+Os seguidores vão pegar flechas após o combate. Requer uma recarga de salvamento.
+Pressione esta tecla para abrir o menu do seguidor.
+Padrão: {0} segundos
+Chance: {1}%
+O ouro encontrado: %d
+<font color='#ff0000'>Atenção:</font> isso não pode ser desfeito.
+Esta opção não está disponível.\instalar o mod necessário primeiro.
+Resistência
+Magicka
+DragonbornTradução
+A Lydia vai carregar os teus fardos.
+Só funciona em Whiterun e outras grandes cidades.
+Estrutura de seguidores de Nether
+Armadura de Unequip
+Desequipar toda a armadura antes de Uso do Grupo?\\nPadrão: {}
+Desativa o posicionamento do item 3D.\\nDefault: {}
+Esse controle requer um mapeamento de teclado.
+Desativar cores de ícone
+Posicionamento desativação
+Esta chave já está mapeada para:\\n{}\\n\\nVocê tem certeza que deseja continuar?
+Ocultar efeitos com um tempo restante maior do que isso. 0 para mostrar tudo.\\nDefault: {}
+Mostrar Botão Ajuda
+Controle de Equipamento de Seguidor
+Número de itens necessários para acionar o menu de quantidade, ou 0 para desativá-lo.\\nDefault: {}
+Seguidor Saque
+O Bestiário do Dragonborn
+Estrutura do seguidor SLOP
+Táticas de Seguidores
+Seguidor Forragem
+Andar Comigo
+Banha Dinâmica Do Seguidor
+Ajustar o Seguidor Saque
+Caminhos do Companheiro
+O Seguidor Auto Equip dissocu
