@@ -1,0 +1,29 @@
+{
+  "version": "1.9.2",
+  "packages": {
+    "MCM Auto Translator 1.9.2 - Arabic.zip": {
+      "sha256": "560f47dfc84aea69d68f47cb705e7e71ecc3b5136cb61cd666d286568e27b04f"
+    },
+    "MCM Auto Translator 1.9.2 - Bengali.zip": {
+      "sha256": "52717c2f541b49931aaaa31ac30ee81dce2e80cd0349015298bed31e891c3211"
+    },
+    "MCM Auto Translator 1.9.2 - Chinese Traditional.zip": {
+      "sha256": "ab38bb160dbb588167e18ad8e936b677abec3bbae6332a75a08d3252ac6dc8ca"
+    },
+    "MCM Auto Translator 1.9.2 - Hindi.zip": {
+      "sha256": "9f9ac444f473262c6a632c239de556e1991214fc610316b3a444198ebde22936"
+    },
+    "MCM Auto Translator 1.9.2 - Icelandic.zip": {
+      "sha256": "9145851846107e03342fd43ff1c8cb3eb2ed37c0d9cf7eb9da62f5be458a1b24"
+    },
+    "MCM Auto Translator 1.9.2 - Marathi.zip": {
+      "sha256": "8b2328ea89fbcefb1abc1d73656682b6aa75a9f07f68a4daf8782aef62d698f1"
+    },
+    "MCM Auto Translator 1.9.2 - Urdu.zip": {
+      "sha256": "957b916b02feecdfb69c8d561ac366f2b80aa4563f8666a7c7087c89bc81ac57"
+    },
+    "MCM Auto Translator 1.9.2 - Vietnamese.zip": {
+      "sha256": "2cf5a790fd718a22a8c7010398250ca2b99c5753afbe5a000374053ce40c2b2a"
+    }
+  }
+}
