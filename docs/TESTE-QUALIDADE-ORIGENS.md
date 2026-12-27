@@ -4,6 +4,33 @@ Status: PROPOSTA. Nada foi rodado. Os textos, o revisor e o critério precisam d
 
 Pedido: sessão do Core, mensagem de 27/12. Motivo: o `ROTEIRO-ONDAS.md` do Core diz só "teste de tradução antes de publicar" e não define o procedimento.
 
+## 0. Etapa 1: checagem sem nativo (ida e volta)
+
+O autor escolheu, em 27/12, começar por uma checagem sem falante nativo. Ela roda antes da revisão humana (seção 3) e não substitui a revisão.
+
+- **Procedimento:** cada linha de `golden/input_en.txt` (42 linhas) vai en → X → en com os modelos atuais do Core. Mede-se o chrF médio entre a entrada e a volta, e confere-se se os tokens (`%d`, `{}`, `<font>`, `\\n`) sobrevivem nas duas pontas.
+- **Script:** `tools/teste_ida_volta.py` no repo do Core (ainda não commitado lá). Saída em `docs/testes-migracao/` do Core.
+- **Resultado reportado pela sessão do Core (27/12, não conferido pelo MAT):**
+
+| Idioma | chrF médio (ida e volta) | Modelo |
+|---|---|---|
+| ar | 0.657 | base-memory |
+| ur | 0.671 | base-memory |
+| mr | 0.613 | base-memory |
+| zh_hant | 0.564 | base-memory |
+| hi | 0.735 | tiny |
+| bn | 0.658 | tiny |
+| id | 0.720 | tiny |
+| vi | 0.656 | — |
+| is | 0.796 | — |
+| tr | pulado: não há par en-tr | — |
+
+Tokens: 6 de 6 conferidos em todos os idiomas que rodaram.
+
+- **Leitura:** hi, bn e id (tiny) não ficam abaixo de ar, ur e mr (base-memory). Então essa medida não mostra que os tiny sejam piores.
+- **Limite da medida:** é fraca. Linhas de uma palavra distorcem a média: "Enable" dá chrF 0.000 em vi (Bật → Pop). Por isso a etapa 1 não decide nada sozinha.
+- **Critério e limite:** ficam com o autor. Nenhum limite foi fixado aqui.
+
 ## 1. O que é testado
 
 Pares com modelo `tiny` (menor qualidade, segundo o registro da Mozilla em 25/12):
