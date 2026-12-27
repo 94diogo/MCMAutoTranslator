@@ -15,7 +15,7 @@ Branch: `migracao-core` (MCM e Core). Nada publicado no Nexus.
 
 - 0.1 feito: zip 1.9.3 de polonês sem `TranslationCore` em nenhum caminho (`releases/1.9.3/upload`).
 - 0.2 feito: decisão D1 em `docs/DECISOES-MIGRACAO.md`; ponte implementada em `native/src/Engine.cpp` (commit `2f64d8b`). Build: `tools/build.cmd`, 18/18 passos, 0 erros. A DLL nova contém as duas cadeias (`TranslationCore.dll` e `mcmat_translator.dll`).
-- 0.3 parcial: T10 e T11 só por leitura de código (`ChooseBackend`). Teste de carga real e de núcleo ausente exige o jogo ou um host de teste; fica pendente.
+- 0.3 feito (offline): T10 e T11 rodados com o motor real pelo harness (`docs/testes-migracao/T10-T11-ponte.txt`, 5 casos). A escolha do motor agora é por par (commit `7e951dc`). Pendente: aviso curto na tela, que hoje é só log; confere-se no jogo.
 
 ## 2. Etapa 2, item 1 (troca da DLL própria pelo núcleo)
 
