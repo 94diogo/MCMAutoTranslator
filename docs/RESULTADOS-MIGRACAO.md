@@ -64,3 +64,12 @@ Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, 
 - 1.1 feito parcialmente: ponte 42/42 iguais ao golden anterior. Núcleo 39/42. Detalhe em `docs/testes-migracao/golden-pt-BR/RESULTADO.txt`.
 - 1.2: a causa do desvio está no núcleo (proteção de tokens, `f7f6af8`), não no Pipeline, Text ou Store. Não corrigido por opção conservadora; decisão D2 pendente de aprovação.
 - Bloqueio: critério 1 do goal (golden com núcleo igual) fica aberto até o autor decidir D2.
+
+## 8. Etapa 2 (arquivo único, 27/12)
+
+- 2.1 feito: `tools/package_unico.py` monta `dist/MCM Auto Translator 2.0.0.zip` (1,10 MB, 84 entradas, sem motor, modelos ou fonte). DLL 2.0.0 (versão em `native/CMakeLists.txt` e `native/src/main.cpp`).
+- 2.2 feito: escolha do idioma no FOMOD (D4), texto em inglês (D5), fontconfig só para polonês (D6), núcleo obrigatório (D3).
+- 2.3 feito offline: T12, T13 (57 cenários de instalador), T14, T18 em `docs/testes-migracao/T12-T18-unico.txt`; T15, T16 e T17 pelo motor (mesma pasta).
+- Limitações: T16 troca entre dois núcleos ainda não foi testada (só existe en-ar no núcleo de teste). O instalador foi simulado por `tools/teste_unico.py`, não rodado no Vortex/MO2. Os testes T1 a T9 e T19 ficam para a Etapa 5.
+- 2.4: descrição e changelog em `releases/2.0.0/upload/` (descrição revisada pelo linkedin-humanizer, modo strict; poucas trocas). Nada publicado.
+- Pendências para o autor: publicação do Core de 11 idiomas (Etapa 3) antes de qualquer arquivo novo do MAT; a descrição diz que todo idioma precisa do Core.

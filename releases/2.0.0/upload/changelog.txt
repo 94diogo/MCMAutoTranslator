@@ -1,0 +1,5 @@
+2.0.0
+- One file for every language. The installer asks for your language and what to translate.
+- The translation engine and models moved to the Auto Translation Core (one file per language).
+- The file is about 1 MB. The old per-language files (270 to 300 MB each) are not used by 2.0.0: remove them.
+- Polish font config is installed only with the Polish choice.

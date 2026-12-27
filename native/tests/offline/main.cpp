@@ -77,6 +77,22 @@ static int EngineProbe(const std::filesystem::path& a_modDir)
 	engine::Init(a_modDir);
 	const std::vector<std::string> in{ "Follower Auto Equip" };
 	std::vector<std::string>       out;
+	// MCMAT_PROBE_PAIRS=a,b,a: several pairs in one process (a language change in the same session).
+	if (const char* list = std::getenv("MCMAT_PROBE_PAIRS")) {
+		std::string all = list;
+		int         failed = 0;
+		for (std::size_t from = 0; from <= all.size();) {
+			const auto at = all.find(',', from);
+			const std::string pair = all.substr(from, at == std::string::npos ? std::string::npos : at - from);
+			std::vector<std::string> in{ "Follower Auto Equip" }, out;
+			const auto r = engine::Translate(pair, in, out);
+			std::cout << "pair=" << pair << " result=" << static_cast<int>(r) << " out=" << (out.empty() ? "" : out[0]) << "\n";
+			if (r != engine::Result::kOk) ++failed;
+			if (at == std::string::npos) break;
+			from = at + 1;
+		}
+		return failed;
+	}
 	const char*                    pairEnv = std::getenv("MCMAT_PROBE_PAIR");
 	const std::string              pair = pairEnv ? pairEnv : "en-pt";
 	// MCMAT_GOLDEN_IN=<file>: translate every line of the file in one call; the output file gets one line per input.

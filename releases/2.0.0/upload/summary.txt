@@ -1,0 +1,1 @@
+Translates the MCM of every mod into the language you play in: 19 languages in one file, from Brazilian Portuguese to Bengali. Automatic, offline, done once. Needs the Auto Translation Core file of your language.

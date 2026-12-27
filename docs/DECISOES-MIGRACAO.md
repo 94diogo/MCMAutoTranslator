@@ -25,3 +25,24 @@ Status: decidido em 27/12/2026. Implementação pendente (Engine.cpp, Etapa 0.2)
 - Causa: a proteção de tokens do núcleo (`f7f6af8`, 26/12). As 3 linhas diferentes têm `%d` ou `{}`. O golden de en-pt não foi regenerado depois desse commit.
 - Opção conservadora adotada: não mudar o núcleo nem o golden nesta etapa. A ponte fica igual ao golden anterior.
 - Pendente de aprovação do autor: (a) aceitar a proteção e regenerar o golden de en-pt, ou (b) reverter a proteção só para `{}`. A linha 28 ficou pior ("Certamente você quer continuar?"), por isso não é troca automática.
+
+## D3 - Arquivo único do MAT: sem motor e sem modelos (27/12/2026)
+
+- O zip 2.0.0 (1,10 MB) não traz `mcmat_translator.dll`, `models\` nem `fonts_en.swf`. Motor e modelos vêm do Auto Translation Core, um arquivo por idioma.
+- Consequência: todo idioma precisa do Core do próprio idioma. A ponte D1 não tem motor para responder no zip novo. Ela só age se a pessoa mantém os arquivos antigos.
+- Opção conservadora: a DLL 2.0.0 mantém a ponte (D1), mas o zip não a alimenta. Remover a ponte fica para depois que os pacotes do Core estiverem publicados.
+
+## D4 - Escolha do idioma no instalador (27/12/2026)
+
+- O instalador pergunta o idioma (uma opção entre 19) e depois o que traduzir (textos do MCM, nomes na lista, ou os dois). Cada escolha copia uma pasta `Options\<código>\<opção>` com o `[General] Language` certo e a lista de palavras do idioma.
+- Um zip só não consegue carregar um INI por idioma sem essas pastas, por isso a estrutura tem 19 pastas Common e 57 combinações de INI.
+
+## D5 - Texto do instalador em inglês (27/12/2026)
+
+- Um arquivo só tem um instalador, então o texto é em inglês (idioma comum da página). Os nomes dos idiomas ficam no próprio idioma.
+- Os textos antigos em 11 idiomas (`tools/package.py`, `FOMOD_TEXT`) ficam sem uso no pacote único. Continuam no script antigo, que não foi removido.
+- Idiomas novos sem revisor nativo: o texto do instalador não foi traduzido para eles. Mudar isso depende de quem revisar.
+
+## D6 - Polonês: fontconfig só na opção polonesa (27/12/2026)
+
+- A pasta `Interface\fontconfig.txt` (fonts_pl.swf) entra só quando a pessoa escolhe polonês. Assim o comportamento de 1.8.1 não muda para os outros idiomas.

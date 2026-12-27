@@ -1,0 +1,47 @@
+Etapa 2 - arquivo único do MAT (2.0.0). Testes offline.
+Data: 2026-12-27. Zip: dist/MCM Auto Translator 2.0.0.zip (1.10 MB, 84 entradas).
+
+== tools/teste_unico.py (T12, T13, T14, T18)
+zip: MCM Auto Translator 2.0.0.zip  (84 entries)
+ok   T12 19 language flags
+ok   T12 language group is SelectExactlyOne
+ok   T12 each language: word list + 3 INI choices
+ok   T13 57 installer scenarios (19 languages x 3 choices): right files
+ok   T14 switches and language code match the choice in every scenario
+ok   T18 no engine, models, fonts_en.swf or lex.bin in the zip
+ok   T18 no mcmat_translator.dll path at all
+size: 1.10 MB
+ALL PASS
+
+== Motor (sonda mcmat_offline, mesmo código da DLL 2.0.0)
+-- T15: instalado como o zip (sem motor, sem modelos); núcleo só com en-ar
+en-pt: result=1 (0 ok, 1 unavailable, 2 failed)
+en-ar: result=0 (0 ok, 1 unavailable, 2 failed)
+en-ja: result=1 (0 ok, 1 unavailable, 2 failed)
+en-ko: result=1 (0 ok, 1 unavailable, 2 failed)
+en-zh: result=1 (0 ok, 1 unavailable, 2 failed)
+en-es: result=1 (0 ok, 1 unavailable, 2 failed)
+en-it: result=1 (0 ok, 1 unavailable, 2 failed)
+en-de: result=1 (0 ok, 1 unavailable, 2 failed)
+en-fr: result=1 (0 ok, 1 unavailable, 2 failed)
+en-pl: result=1 (0 ok, 1 unavailable, 2 failed)
+en-ur: result=1 (0 ok, 1 unavailable, 2 failed)
+en-mr: result=1 (0 ok, 1 unavailable, 2 failed)
+en-zh_hant: result=1 (0 ok, 1 unavailable, 2 failed)
+en-vi: result=1 (0 ok, 1 unavailable, 2 failed)
+en-is: result=1 (0 ok, 1 unavailable, 2 failed)
+en-hi: result=1 (0 ok, 1 unavailable, 2 failed)
+en-bn: result=1 (0 ok, 1 unavailable, 2 failed)
+-- T16: mesma sessão, en-pt (motor próprio) -> en-ar (núcleo) -> en-pt
+pair=en-pt result=0 out=Seguidor Auto Equip
+pair=en-ar result=0 out=المتابع السيارات التجهيز
+pair=en-pt result=0 out=Seguidor Auto Equip
+-- T17: modelo com 1 byte trocado
+result=1 (0 ok, 1 unavailable, 2 failed)
+-- T17b: modelo truncado (1000 bytes a menos)
+result=1 (0 ok, 1 unavailable, 2 failed)
+
+LIMITAÇÕES
+- T16 troca entre dois núcleos ainda não foi testada: só existe o modelo en-ar no núcleo de teste. Fica para quando houver dois pacotes de núcleo.
+- Os testes no jogo (instalar pelo FOMOD no Vortex/MO2, escolher idioma) não foram feitos.
+- A sonda mede o motor, não o instalador: o FOMOD foi simulado por tools/teste_unico.py, não rodado no Vortex.
