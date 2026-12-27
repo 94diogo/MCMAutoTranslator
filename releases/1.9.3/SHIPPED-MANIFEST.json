@@ -1,0 +1,38 @@
+{
+  "version": "1.9.3",
+  "packages": {
+    "MCM Auto Translator 1.9.3 - Chinese Simplified.zip": {
+      "sha256": "5113355158fc728e6f147379d15ad907b5c37d6a689f7a7dd1ed8ec68dd40e32"
+    },
+    "MCM Auto Translator 1.9.3 - English.zip": {
+      "sha256": "9d1c8d4be4a46e20a86aeb2796527db75f0e2591f218f56c68ff822b35ac8595"
+    },
+    "MCM Auto Translator 1.9.3 - French.zip": {
+      "sha256": "5bd1f18870644217be98c50d2690d7aab2767233185850f2acf64183417311b4"
+    },
+    "MCM Auto Translator 1.9.3 - German.zip": {
+      "sha256": "d7c716d431eba4681cf56a595384002f2e9e9a3f6df47e50d238df4655ed1e5e"
+    },
+    "MCM Auto Translator 1.9.3 - Italian.zip": {
+      "sha256": "289e53b53e9ee1c3b3d4642a1d8567a4528ab976dece7ae9ace11b930fb43a81"
+    },
+    "MCM Auto Translator 1.9.3 - Japanese.zip": {
+      "sha256": "14a4f0037c9362b73cb637da85688e8cf21d2a341ca8be29beb2df0822bc9a10"
+    },
+    "MCM Auto Translator 1.9.3 - Korean.zip": {
+      "sha256": "786a9597f7b8fba5df2d6ef3d04322526c8511cad2239934b7c67179091fa909"
+    },
+    "MCM Auto Translator 1.9.3 - Polish.zip": {
+      "sha256": "6b0e61545184cac4ba3e66f336e6bb6a41ecdcc282412628e3908c8309aadb75"
+    },
+    "MCM Auto Translator 1.9.3 - Portugues BR.zip": {
+      "sha256": "2e2d2cab1db3be70494ca3c5671f5019ccd8ab988b0d4ca98a536cfee999809e"
+    },
+    "MCM Auto Translator 1.9.3 - Russian.zip": {
+      "sha256": "28bf61a0c09271819934d127e48d99d581f04ae3772c72395be6ebce7eb45ada"
+    },
+    "MCM Auto Translator 1.9.3 - Spanish.zip": {
+      "sha256": "67f64657459d9c2102daac14f31f06d63783755c7c25ff568d592b33653238ce"
+    }
+  }
+}

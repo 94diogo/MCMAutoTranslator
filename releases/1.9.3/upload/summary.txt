@@ -1,0 +1,1 @@
+Translates the MCM of every mod into the language you play in: Brazilian Portuguese, Russian, Japanese, Simplified Chinese, Spanish, Korean, Italian, German, French, English, Polish, Arabic, Urdu, Marathi, Traditional Chinese, Hindi, Bengali, Vietnamese and Icelandic. Automatic, offline, done once.

@@ -31,6 +31,7 @@ FILES = [  # zip suffix, file name on the page, file description, INI Language= 
     ("Italian", "MCM Auto Translator - Italian", "Italian. Translates MCMs from the other nine languages.", "ITALIAN"),
     ("German", "MCM Auto Translator - German", "German. Translates MCMs from the other nine languages.", "GERMAN"),
     ("French", "MCM Auto Translator - French", "French. Translates MCMs from the other nine languages.", "FRENCH"),
+    ("Polish", "MCM Auto Translator - Polish", "Polski. Tłumaczy MCM z pozostałych dziesięciu języków.", "POLISH"),
     ("English", "MCM Auto Translator - English", "English. Translates MCMs from the other nine languages.", "ENGLISH"),
 ]
 # 1.9.0 new languages: they need the Auto Translation Core file of the same language (see the description)

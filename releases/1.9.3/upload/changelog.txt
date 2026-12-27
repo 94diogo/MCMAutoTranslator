@@ -1,0 +1,3 @@
+1.9.3
+- Updated: translation engine; in-game notices and the untranslated-text check cover the new languages too.
+- Polish package included in this update.
