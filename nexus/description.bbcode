@@ -6,15 +6,16 @@
 
 You play Skyrim in your own language, but half of your mod menus are still in English. This mod reads the MCM of every mod you have and translates it for you. No setup, no internet, no account.
 
-[size=4][color=#e0b050][b]What's new in 1.8.1[/b][/color][/size]
+[size=4][color=#e0b050][b]What's new in 1.9.0[/b][/color][/size]
 [list]
-[*][b]New: Polish.[/b] The Polish file translates every MCM into Polish. It reads the other ten languages.
-[*]The Polish file also installs the game's Polish font config, so Polish letters show in the menus. See Good to know.
-[*]The Web UI add-on did not change: keep 1.6.0.
-[*]The other ten files did not change: keep 1.7.0.
+[*][b]New: Arabic, Urdu, Marathi and Traditional Chinese.[/b] Each file translates every MCM into its language. It reads the other ten languages, except Polish, and the other new ones, through English.
+[*]These four files need the Auto Translation Core package (TranslationCore). Install it first. Its link is in the download section.
+[*]The four files install Interface\fonts_en.swf, so the Arabic, Urdu, Marathi and Traditional Chinese letters show in the menus. Another mod that replaces fonts_en.swf, or moves the menu font, can hide this one.
+[*]The four new files have no word list yet: every single word goes to the translator.
 [/list]
 [font=Trebuchet MS][size=2][color=#8a8f99]Older versions:[/color][/size][/font]
 [spoiler]
+[color=#f0c850][b]1.8.1[/b][/color]: Polish. The Polish file also installs the game's Polish font config, so Polish letters show in the menus.
 [color=#f0c850][b]1.7.0[/b][/color]: the installer asks what to translate: the MCM texts, the mod names in the MCM list, or both. A few mod names and the "Mod Configuration" title have fixed translations in every language.
 [color=#f0c850][b]1.6.1[/b][/color]: fixed a crash on some PCs when the translation starts. Same translations.
 [color=#f0c850][b]1.6.0[/b][/color]: optional Web UI add-on for Prisma UI, Magelight UI and PRiSMA Redux menus.
@@ -84,7 +85,7 @@ After that there is nothing to wait for: the translations are kept, and only new
 [*][b]MCM texts[/b] (ticked by default): pages, options, values and help text.
 [*][b]Mod names in the MCM list[/b]: the names on the left. The list is sorted again by the translated names, so some names will look different from the Nexus ones.
 [/list]
-[*]Installing by hand? Copy only the [font=Courier New]SKSE[/font] folder. That gives the MCM texts only. That gives the MCM texts only; to also translate the mod names, set [font=Courier New]TranslateModNames=1[/font] in [font=Courier New]SKSE&#92;Plugins&#92;MCMAutoTranslator.ini[/font].
+[*]Installing by hand? Copy only the [font=Courier New]SKSE[/font] folder. That gives the MCM texts only; to also translate the mod names, set [font=Courier New]TranslateModNames=1[/font] in [font=Courier New]SKSE&#92;Plugins&#92;MCMAutoTranslator.ini[/font].
 [*]Start the game. It works on its own from there.
 [/list]
 

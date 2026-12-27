@@ -287,7 +287,14 @@ namespace mcmat::text
 						tokens.emplace_back("%");
 					}
 				} else if (c == '$') {
-					tokens.emplace_back("$");
+					// "$Accept" is one key: the key name is part of the token, so a translation
+					// that changes it ("$ Samþykkja") is not kept.
+					std::size_t j = i + 1;
+					while (j < a_text.size() && (std::isalnum(static_cast<unsigned char>(a_text[j])) || a_text[j] == '_')) {
+						++j;
+					}
+					tokens.emplace_back(a_text.substr(i, j - i));
+					i = j - 1;
 				}
 			}
 			std::ranges::sort(tokens);
@@ -1175,6 +1182,20 @@ namespace mcmat::text
 	bool TokensKept(std::string_view a_source, std::string_view a_output)
 	{
 		return Tokens(a_source) == Tokens(a_output);
+	}
+
+	bool NamesKept(std::string_view a_source, std::string_view a_output, std::span<const std::string> a_names)
+	{
+		const auto source = Trim(a_source);
+		for (const auto& name : a_names) {
+			if (source == name || name.empty()) {
+				continue;
+			}
+			if (a_source.find(name) != std::string_view::npos && a_output.find(name) == std::string_view::npos) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	namespace

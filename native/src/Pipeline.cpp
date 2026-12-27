@@ -102,6 +102,7 @@ namespace mcmat::pipeline
 		const bool ok = state == engine::Result::kOk;
 
 		std::size_t next = 0;
+		const auto  names = store::ProtectedNames();
 		for (std::size_t i = 0; i < a_jobs.size(); ++i) {
 			const auto& source = a_jobs[i].text;
 			std::string result;
@@ -147,7 +148,7 @@ namespace mcmat::pipeline
 				}
 				// Judged on the text that will be kept.
 				const bool sane = !result.empty() && text::ValidUtf8(result) && result.size() <= source.size() * 4 + 40 &&
-				                  text::TokensKept(source, result);
+				                  text::TokensKept(source, result) && text::NamesKept(source, result, names);
 				// The source with something stuck to its end is not a translation.
 				const bool echoed = result.size() > source.size() && result.starts_with(source);
 				if (!sane || echoed || oneWordBad) {

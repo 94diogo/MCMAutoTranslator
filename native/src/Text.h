@@ -101,6 +101,14 @@ namespace mcmat::text
 	// True when every {..}, %x and $ token of a_source survives in a_output.
 	[[nodiscard]] bool TokensKept(std::string_view a_source, std::string_view a_output);
 
+	// True when every name of a_names that a_source contains is in a_output as well. A source that
+	// is only the name itself is skipped: the TranslateModNames setting decides that one.
+	[[nodiscard]] bool NamesKept(std::string_view a_source, std::string_view a_output, std::span<const std::string> a_names);
+
+	// True when every name of a_names that a_source contains is in a_output as well. A source that
+	// is only the name itself is left out: the TranslateModNames setting decides that one.
+	[[nodiscard]] bool NamesKept(std::string_view a_source, std::string_view a_output, std::span<const std::string> a_names);
+
 	// European Portuguese words the model prefers, swapped for the Brazilian ones.
 	[[nodiscard]] std::string ToBrazilian(std::string a_text);
 	// Portuguese: the game's own words for its stats, where the source names them.

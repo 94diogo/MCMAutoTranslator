@@ -18,8 +18,66 @@
 
 using namespace mcmat;
 
+// MCMAT_SELFTEST=1: checks the token and mod-name rules a translation must pass. No files needed.
+static int SelfTest()
+{
+	const std::vector<std::string> names{ "Follower Auto Equip" };
+	int                            failed = 0;
+	auto check = [&failed](const char* what, bool got, bool want) {
+		std::cout << (got == want ? "ok   " : "FAIL ") << what << "\n";
+		if (got != want) {
+			++failed;
+		}
+	};
+	check("$Accept kept", text::TokensKept("Press $Accept to confirm.", "Nh\xE1\xBA\xA5n $Accept \xC4\x91\xE1\xBB\x83 x\xC3\xA1""c nh\xE1\xBA\xAD\x6E."), true);
+	check("$Accept changed to a word", text::TokensKept("Press $Accept to confirm.", "\xC3\x9D""ttu \xC3\xA1 $ Sam\xC3\xBE\x6Bykkja"), false);
+	check("%s and {0} kept", text::TokensKept("%s and {0} $", "%s v\xC3\xA0 {0} $"), true);
+	check("name kept in sentence", text::NamesKept("Follower Auto Equip: changed", "Thi\xE1\xBA\xBFt b\xE1\xBB\x8B Follower Auto Equip: x", names), true);
+	check("name changed in sentence", text::NamesKept("Follower Auto Equip: changed", "Fylgjandi Auto Equip: breytt", names), false);
+	check("name alone is left to the setting", text::NamesKept("Follower Auto Equip", "Fylgjandi Auto Equip", names), true);
+	check("text without the name", text::NamesKept("Cancel", "Hætta við", names), true);
+	std::cout << (failed == 0 ? "SELFTEST OK\n" : "SELFTEST FAILED\n");
+	return failed == 0 ? 0 : 1;
+}
+
+// MCMAT_GATE=<file>: one "source<TAB>translation" per line; prints what the pipeline's checks decide.
+// Names come from MCMAT_GATE_NAMES (";"-separated), as the mod list would give them.
+static int GateCheck(const char* a_file)
+{
+	std::ifstream in(a_file, std::ios::binary);
+	std::vector<std::string> names;
+	if (const char* list = std::getenv("MCMAT_GATE_NAMES")) {
+		std::string all = list;
+		for (std::size_t from = 0, at; from <= all.size(); from = at + 1) {
+			at = all.find(';', from);
+			names.push_back(all.substr(from, at == std::string::npos ? std::string::npos : at - from));
+			if (at == std::string::npos) break;
+		}
+	}
+	int bad = 0;
+	for (std::string line; std::getline(in, line);) {
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		const auto tab = line.find('\t');
+		if (tab == std::string::npos) continue;
+		const std::string source = line.substr(0, tab), result = line.substr(tab + 1);
+		const bool tokens = text::TokensKept(source, result);
+		const bool named = text::NamesKept(source, result, names);
+		const bool kept = tokens && named;
+		if (!kept) ++bad;
+		std::cout << (kept ? "keep  " : "REJECT") << " tokens=" << tokens << " names=" << named << " | " << source << " => " << result << "\n";
+	}
+	std::cout << "rejected: " << bad << "\n";
+	return 0;
+}
+
 int wmain(int argc, wchar_t** argv)
 {
+	if (std::getenv("MCMAT_SELFTEST")) {
+		return SelfTest();
+	}
+	if (const char* gate = std::getenv("MCMAT_GATE")) {
+		return GateCheck(gate);
+	}
 	if (argc < 5) {
 		std::cerr << "usage: mcmat_offline <Data> <modDir> <userDir> <LANG> [maxTexts]\n"
 		          "env MCMAT_DUMP=1: print the queue; MCMAT_PICK=<file>: print the model per text\n";

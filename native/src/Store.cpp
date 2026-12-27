@@ -29,6 +29,7 @@ namespace mcmat::store
 			Map                             corrections;  // source -> translation, the player's word
 			Map                             fallbackKeys;
 			std::unordered_set<std::string> excluded;
+			std::vector<std::string>        protectedNames;  // mod names: a sentence keeps them as they are
 			std::unordered_set<std::string> outputs;  // every translation: never a source again
 			std::string                     fingerprint;
 			bool                            dirty = false;
@@ -542,6 +543,25 @@ namespace mcmat::store
 		}
 		std::unique_lock lock(S().mapLock);
 		S().excluded.insert(core);
+	}
+
+	void SetProtectedNames(const std::vector<std::string>& a_names)
+	{
+		std::vector<std::string> names;
+		for (const auto& name : a_names) {
+			const std::string core(text::Trim(name));
+			if (core.size() >= 4) {  // shorter names are too common to hold a sentence to them
+				names.push_back(core);
+			}
+		}
+		std::unique_lock lock(S().mapLock);
+		S().protectedNames = std::move(names);
+	}
+
+	std::vector<std::string> ProtectedNames()
+	{
+		std::shared_lock lock(S().mapLock);
+		return S().protectedNames;
 	}
 
 	std::vector<Job> Take(std::size_t a_max)

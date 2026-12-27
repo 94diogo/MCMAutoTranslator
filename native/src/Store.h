@@ -44,6 +44,11 @@ namespace mcmat::store
 	// Never translate this text wherever it shows up (mod names).
 	void Exclude(std::string_view a_text);
 
+	// Mod names as the mod list shows them. A translated sentence must keep each one
+	// it contains (text::NamesKept). Called from the UI thread when the list is filled.
+	void                                   SetProtectedNames(const std::vector<std::string>& a_names);
+	[[nodiscard]] std::vector<std::string> ProtectedNames();
+
 	[[nodiscard]] std::vector<Job> Take(std::size_t a_max);
 	[[nodiscard]] std::size_t      Pending();
 	void                           Put(const std::string& a_source, std::string a_translation);  // empty: leave as is

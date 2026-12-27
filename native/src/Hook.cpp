@@ -257,16 +257,20 @@ namespace mcmat::hook
 		// sorted again by what it now shows, the same sort the panel itself uses.
 		void OnModNames(RE::GFxValue& a_panel)
 		{
+			// Kept whatever TranslateModNames says: a mod name inside a sentence is never changed.
+			std::vector<std::string> names;
+			ForEachEntry(a_panel, "_modList", nullptr, [&names](RE::GFxValue& a_entry) {
+				if (auto name = MemberText(a_entry, "modName"); !name.empty()) {
+					names.push_back(std::move(name));
+				}
+			});
+			store::SetProtectedNames(names);
 			if (!settings::translateModNames) {
 				ExcludeModNames(a_panel);
 				return;
 			}
 			g_modNames.clear();
-			ForEachEntry(a_panel, "_modList", nullptr, [](RE::GFxValue& a_entry) {
-				if (auto name = MemberText(a_entry, "modName"); !name.empty()) {
-					g_modNames.insert(std::move(name));
-				}
-			});
+			g_modNames.insert(names.begin(), names.end());
 			RE::GFxValue list;
 			if (!TranslateEntries(a_panel, "_modList", "modName", "text", true, false, &list, true)) {
 				return;
