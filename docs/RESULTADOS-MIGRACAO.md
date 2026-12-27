@@ -1,0 +1,53 @@
+# Resultados da migração para o Auto Translation Core
+
+Branch: `migracao-core` (MCM e Core). Nada publicado no Nexus.
+
+## 1. Problema encontrado antes da migração (status: bloqueado para publicação)
+
+- O commit `5ab4cd9` (1.9.0, 26/12/2026) fez a DLL principal carregar o motor só de `Data\SKSE\Plugins\TranslationCore` (`native/src/Engine.cpp`, `LoadDll`). Sem essa pasta, `Translate` devolve `kUnavailable`.
+- Os pacotes antigos de 1.9.3 (10 línguas + polonês) continuam com `mcmat_translator.dll` e `models/` em `SKSE\Plugins\MCMAutoTranslator`, e não trazem a pasta `TranslationCore`.
+- Evidência: a DLL principal dentro de `releases/1.9.3/upload/MCM Auto Translator 1.9.3 - Polish.zip` (SHA-256 começa `0abcc756`) é a mesma de `native/build/release/MCMAutoTranslator.dll`, e contém a string `TranslationCore.dll` em UTF-16. O motor dentro do zip (`18bfdd47`) é igual a `translator/bin/mcmat_translator.dll`.
+- Status: **provável regressão, não testada no jogo.** O teste no jogo fica pendente (ver seção 6).
+- Efeito: os 11 pacotes antigos de 1.9.3 não traduzem. Os 8 pacotes leves das línguas novas dependem do Core e não são afetados por esse ponto.
+- Correção prevista: etapa F (um pacote de núcleo por idioma para as 11 línguas antigas), que faz a DLL principal achar o motor. Publicar a correção depende do autor.
+
+## 2. Etapa 2, item 1 (troca da DLL própria pelo núcleo)
+
+Status: **parcial, já existe no código.** `Engine.cpp` já usa `TC_GetApi(1)` do núcleo. Falta:
+- empacotar sem `mcmat_translator.dll` e sem `models/` (item B: arquivo único);
+- conferir o golden set em pt-BR com a DLL do núcleo (critério 2).
+
+## 3. Demais itens
+
+| Item | Status |
+|---|---|
+| Golden set pt-BR com o núcleo (critério 2) | pendente |
+| Arquivo único do MAT (item B) | pendente |
+| Web UI: diff da tabela Api1 (W1) | pendente |
+| Pacotes de núcleo das 11 línguas antigas (item F, no Core) | pendente |
+| Testes T1 a T19 e W2 a W4 | pendente |
+
+## 4. Decisões
+
+- Nenhuma decisão tomada ainda além das já registradas no PLANO.md.
+
+## 5. Para aprovação do autor (antes de publicar)
+
+- Publicação de qualquer arquivo no Nexus, inclusive correção dos pacotes 1.9.3.
+- Retirar ou não a 1.9.3 enquanto as 11 línguas estiverem quebradas.
+- Confirmação de licença MPL 2.0 do núcleo.
+- Revisão de qualidade de urdu, marathi e chinês tradicional.
+- Remoção dos 19 arquivos atuais do MAT no Nexus.
+- Web UI novo ou não.
+- Conferência das imagens de glifos (docs/testes-migracao/glifos/).
+
+## 6. Testes de jogo pendentes (perfil MmXJHs_Hg)
+
+Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, o que conferir, o que esperar no log (`Documents\My Games\Skyrim Special Edition\SKSE\` e `Papyrus.0.log`).
+
+1. Confirmar o problema da seção 1 com o zip 1.9.3 de polonês: abrir o menu MCM e ver se as traduções aparecem. Esperado no log: `engine: cannot load ...TranslationCore.dll`.
+2. Depois da correção: o mesmo teste com cada uma das 11 línguas antigas.
+3. Árabe, urdu, marathi e chinês tradicional com o arquivo único e o núcleo de cada um (exibição das letras, ligação das letras no árabe e no urdu).
+4. Núcleo ausente: tirar a pasta `TranslationCore`; o jogo não pode travar; aparece aviso curto (até 50 caracteres).
+5. Troca de idioma no meio da sessão (T16).
+6. Web UI com Prisma UI e Magelight UI (W2 e W3 no jogo).
