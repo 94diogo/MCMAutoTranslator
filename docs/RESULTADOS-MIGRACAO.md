@@ -87,3 +87,37 @@ Preencher quando houver a versão nova. Cada item: o que instalar, o que abrir, 
   - `teste_pacote_nucleo.py` e `simula_fomod.py` exigiam en-en e pl-en. Agora a regra é por destino.
   - `simula_fomod.py` lia o plugin da fonte opcional como se fosse uma origem.
 - Limitações: os testes de pacote e de simulação não rodam o instalador de verdade (Vortex/MO2). Os textos do instalador nos 9 idiomas antigos não foram revisados (D9).
+
+## 10. Etapa 4 (Web UI) e estado geral (27/12)
+
+Status por item do goal (feito, bloqueado ou pendente):
+
+| Item | Status | Evidência |
+|---|---|---|
+| W1 diff da tabela Api1 contra o 1.9.3 | feito: igual (sem mudança na struct, nas assinaturas, nem em MCMAT_GetApi); `Route` não é exportada | `tools/teste_webui_api1.py`, `docs/testes-migracao/webui/W1-diff-api1.txt` |
+| C2 (Web UI não muda, fica 1.6.0) | feito | mesma saída do W1 |
+| C3 (adaptar Web UI) | não aplicável | — |
+| W2 carga com o principal novo (tabela v1, IsReady falso antes do jogo, versão 2 recusada) | feito fora do jogo | `tools/teste_webui_principal.py`, `docs/testes-migracao/webui/W2-W4-principal.txt` |
+| W3 Lookup com as 42 linhas do golden | feito, com DIVERGÊNCIA: 40 de 42 traduzidas; 13 linhas diferentes do golden pt-BR | `docs/testes-migracao/webui/W3-resumo.txt` |
+| W4 sem o principal, o Init registra o erro | feito (verifica a exportação ausente; o Init não roda dentro do SKSE) | mesma saída do W2-W4 |
+| C4 DESIGN.md e README.md com a versão mínima do principal (1.6.0) | feito | commit da Etapa 4 |
+| D descrição e changelog do Web UI | não mudou (Web UI 1.6.0); descrição do MAT já está em `releases/2.0.0/upload` | — |
+| E revisão do diff contra o plano | pendente (revisão Opus não rodou) | — |
+| Golden pt-BR com pipeline completo (criterio 2) | DIVERGE: 13 de 42 linhas. Não verificado se o golden de 27/12 usou corrections.txt; linhas 'Chance: {1}%' e 'Dragonborn' ficam sem tradução no Store | `docs/testes-migracao/webui/W3-resumo.txt` |
+| T18 pacotes do núcleo (11 antigos) | feito: `teste_pacote_nucleo.py` OK nos 11; `simula_fomod.py` rodou | log da sessão (scratchpad) |
+| T18 MAT: sem DLL de motor, modelo, fonts_en.swf, lex.bin | feito: zip do MAT 2.0.0 com 84 entradas, nenhuma proibida | verificação feita em 27/12 |
+| T1 a T17, T19 | pendentes (não rodados nesta sessão) | — |
+
+### Testes de jogo pendentes (perfil MmXJHs_Hg)
+
+Não foi testado no jogo nada desta etapa. Passo a passo quando o autor for testar:
+1. Instalar o núcleo do idioma escolhido e o MCM 2.0.0 no perfil MmXJHs_Hg.
+2. Abrir o jogo e conferir no log do SKSE: linha "engine: core loaded" para o par do idioma.
+3. Conferir no menu de MCM que as telas estão traduzidas.
+4. Web UI: instalar o principal 2.0.0 e o Web UI 1.6.0; abrir Prisma UI e Magelight UI e conferir o log.
+5. Idioma ausente: remover a pasta do núcleo e conferir que o jogo não trava e o log tem o aviso curto.
+6. Troca de idioma no meio da sessão (T16) e idiomas com glifos novos (árabe, urdu, marathi, vietnamita).
+
+### Para aprovação do autor antes de publicar
+
+Publicação (nada foi publicado nesta etapa); confirmação da licença MPL 2.0; revisão de qualidade de urdu, marathi e chinês tradicional; remoção dos 19 arquivos atuais do MAT no Nexus; Web UI novo ou não (decisão atual: não); conferência das imagens de glifos; versão 0.2.0 do núcleo ou 0.1.x; origens bn, hi, id e tr no FOMOD (D8).
