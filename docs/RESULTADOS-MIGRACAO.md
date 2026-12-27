@@ -121,3 +121,22 @@ Não foi testado no jogo nada desta etapa. Passo a passo quando o autor for test
 ### Para aprovação do autor antes de publicar
 
 Publicação (nada foi publicado nesta etapa); confirmação da licença MPL 2.0; revisão de qualidade de urdu, marathi e chinês tradicional; remoção dos 19 arquivos atuais do MAT no Nexus; Web UI novo ou não (decisão atual: não); conferência das imagens de glifos; versão 0.2.0 do núcleo ou 0.1.x; origens bn, hi, id e tr no FOMOD (D8).
+
+## 11. Teste no jogo: MAT 2.0.0 + núcleo PTBR (27/12, perfil MmXJHs_Hg)
+
+Feito: MCM Auto Translator 2.0.0 (zip de `dist/`, idioma português, só textos do MCM) e `Auto Translation Core - Portuguese` 0.1.4 instalados no perfil de teste. Os MAT antigos de polonês (1.8.1 e PAT 1.2.0) foram desativados e os arquivos apagados pelo Vortex (84 arquivos; a remoção global não foi feita, porque valeria também para o perfil Default). Save de teste: "Continue" do perfil de teste.
+
+Resultado no log (`Documents\My Games\Skyrim Special Edition\SKSE\MCMAutoTranslator.log`, 20:10):
+- `MCM Auto Translator 2.0.0 game 1-6-1170-0`
+- `engine: core loaded (translation-core 0.1.0 / motor mcmat 1.0.1)`
+- `engine: model en-pt ready` (jogo em inglês, par en-pt)
+- `scan: 541 keys, 78 to translate`
+- `translated 78 texts from 3 mods`, sem erro
+- Na tela de carregamento do menu: "MCM Auto Translator - Tradução dos MCMs concluída: 3 mods".
+
+Não feito: conferir visualmente uma tela de MCM traduzida. A navegação do menu do Skyrim não respondeu ao mouse nem ao teclado nesta sessão.
+
+Ponto em aberto: o log diz `translation-core 0.1.0`, mas o pacote instalado é o 0.1.4. Não sei se é texto antigo na DLL ou a versão real. Confirmar com a sessão do Core.
+
+Ponto em aberto: o MAT 2.0.0 aparece no Vortex com um aviso amarelo, sem o botão Remove. A DLL está no staging e o jogo carregou o mod, então o aviso não impediu o teste.
+
