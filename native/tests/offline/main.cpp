@@ -70,8 +70,29 @@ static int GateCheck(const char* a_file)
 	return 0;
 }
 
+// MCMAT_ENGINE_PROBE=<modDir>: translates one text with the pair en-pt through the engine
+// (core first, then the mod's own engine) and prints which backend answered. No scan, no store.
+static int EngineProbe(const std::filesystem::path& a_modDir)
+{
+	engine::Init(a_modDir);
+	const std::vector<std::string> in{ "Follower Auto Equip" };
+	std::vector<std::string>       out;
+	const char*                    pairEnv = std::getenv("MCMAT_PROBE_PAIR");
+	const std::string              pair = pairEnv ? pairEnv : "en-pt";
+	const auto                     result = engine::Translate(pair, in, out);
+	std::cout << "pair=" << pair << "\n";
+	std::cout << "result=" << static_cast<int>(result) << " (0 ok, 1 unavailable, 2 failed)\n";
+	for (const auto& text : out) {
+		std::cout << "out=" << text << "\n";
+	}
+	return 0;
+}
+
 int wmain(int argc, wchar_t** argv)
 {
+	if (const char* probe = std::getenv("MCMAT_ENGINE_PROBE")) {
+		return EngineProbe(probe);
+	}
 	if (std::getenv("MCMAT_SELFTEST")) {
 		return SelfTest();
 	}

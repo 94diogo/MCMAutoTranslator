@@ -1,0 +1,52 @@
+T10/T11 - ponte do motor (sonda mcmat_offline com MCMAT_ENGINE_PROBE)
+Data: 2026-12-27. Commit do Engine.cpp: 2f64d8b + escolha por par nesta rodada.
+Pastas de teste em /c/Users/MEUCOM~1/AppData/Local/Temp/probe (fora do repositório).
+
+== Caso A (pair en-pt)
+[2026-12-27 18:53:27.246] [info] engine: legacy engine loaded (mcmat_translator 1.0.1 (bergamot v0.6.0, mozilla/translations 69c16b73, x86-64-v2))
+[2026-12-27 18:53:27.247] [info] engine: en-pt answered by the mod's own engine (no core for this pair)
+[2026-12-27 18:53:27.401] [info] engine: model en-pt ready
+pair=en-pt
+result=0 (0 ok, 1 unavailable, 2 failed)
+out=Seguidor Auto Equip
+
+== Caso C (pair en-pt)
+[2026-12-27 18:53:27.474] [info] engine: legacy engine loaded (mcmat_translator 1.0.1 (bergamot v0.6.0, mozilla/translations 69c16b73, x86-64-v2))
+[2026-12-27 18:53:27.475] [info] engine: en-pt answered by the mod's own engine (no core for this pair)
+[2026-12-27 18:53:27.627] [info] engine: model en-pt ready
+pair=en-pt
+result=0 (0 ok, 1 unavailable, 2 failed)
+out=Seguidor Auto Equip
+
+== Caso D (pasta do núcleo sem o par en-pt, com TranslationCore.dll inválido; motor próprio presente)
+[2026-12-27 18:53:27.690] [info] engine: legacy engine loaded (mcmat_translator 1.0.1 (bergamot v0.6.0, mozilla/translations 69c16b73, x86-64-v2))
+[2026-12-27 18:53:27.691] [info] engine: en-pt answered by the mod's own engine (no core for this pair)
+[2026-12-27 18:53:27.843] [info] engine: model en-pt ready
+pair=en-pt
+result=0 (0 ok, 1 unavailable, 2 failed)
+out=Seguidor Auto Equip
+
+== Caso E (pair en-pt)
+[2026-12-27 18:53:27.898] [error] engine: cannot load C:/Users/MEUCOM~1/AppData/Local/Temp/probe/E/SKSE/Plugins/MCMAutoTranslator\mcmat_translator.dll (error 126)
+[2026-12-27 18:53:27.899] [error] engine: no engine has the pair en-pt (core or the mod's own); translation is off for it
+pair=en-pt
+result=1 (0 ok, 1 unavailable, 2 failed)
+
+== Caso F (pair en-ar)
+[2026-12-27 18:53:27.935] [error] engine: cannot load C:/Users/MEUCOM~1/AppData/Local/Temp/probe/F/SKSE/Plugins\TranslationCore\TranslationCore.dll (error 193)
+[2026-12-27 18:53:27.936] [error] engine: cannot load C:/Users/MEUCOM~1/AppData/Local/Temp/probe/F/SKSE/Plugins/MCMAutoTranslator\mcmat_translator.dll (error 126)
+[2026-12-27 18:53:27.936] [error] engine: no engine has the pair en-ar (core or the mod's own); translation is off for it
+pair=en-ar
+result=1 (0 ok, 1 unavailable, 2 failed)
+
+== Caso C2: core presente e par en-ar
+[2026-12-27 18:53:27.979] [info] engine: core loaded (translation-core 0.1.0 / motor mcmat 1.0.1)
+[2026-12-27 18:53:28.193] [info] engine: model en-ar ready
+pair=en-ar
+result=0 (0 ok, 1 unavailable, 2 failed)
+out=المتابع السيارات التجهيز
+
+LIMITAÇÕES
+- O aviso de "sem motor" é só log (spdlog). Não há aviso curto na tela (até 50 caracteres). Fica pendente; o teste no jogo confere isso.
+- Os casos rodam o motor real (mcmat_translator.dll e TranslationCore.dll desta compilação) fora do jogo, pelo harness native/tests/offline.
+- Caso F: o arquivo TranslationCore.dll era inválido de propósito; o motor próprio não existia, então o par ficou sem tradução, sem travar.
