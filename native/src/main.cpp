@@ -100,6 +100,21 @@ namespace
 		if (language == L"CHINESE_TRADITIONAL") {
 			return Lang::kChineseTraditional;
 		}
+		if (language == L"VIETNAMESE") {
+			return Lang::kVietnamese;
+		}
+		if (language == L"ICELANDIC") {
+			return Lang::kIcelandic;
+		}
+		if (language == L"INDONESIAN") {
+			return Lang::kIndonesian;
+		}
+		if (language == L"HINDI") {
+			return Lang::kHindi;
+		}
+		if (language == L"BENGALI") {
+			return Lang::kBengali;
+		}
 		return std::nullopt;
 	}
 

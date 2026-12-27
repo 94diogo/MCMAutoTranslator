@@ -1,4 +1,4 @@
-"""Builds the MCM packages of the new languages (ar, ur, mr, zh_hant) into dist/.
+"""Builds the MCM packages of the new languages (ar, ur, mr, zh_hant, hi, bn, vi, is) into dist/.
 
 These packages have no translation engine and no models: they need the Auto Translation Core
 package of the same language (TranslationCore.dll and models under
@@ -18,34 +18,29 @@ import package as P  # noqa: E402  (same folder: the shared FOMOD and INI writer
 ROOT = P.ROOT
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.9.0"
 
-# label, ini value, column of the installer texts (English until a native speaker reviews them)
+# label, ini value, column of the installer texts, code (English until a native speaker reviews them)
 PACKAGES = [
-    ("Arabic", "ARABIC", "ar"),
-    ("Urdu", "URDU", "ur"),
-    ("Marathi", "MARATHI", "mr"),
-    ("Chinese Traditional", "CHINESE_TRADITIONAL", "zh_hant"),
+    ("Arabic", "ARABIC", "ar", "ar"),
+    ("Urdu", "URDU", "ur", "ur"),
+    ("Marathi", "MARATHI", "mr", "mr"),
+    ("Chinese Traditional", "CHINESE_TRADITIONAL", "zh_hant", "zh_hant"),
+    ("Hindi", "HINDI", "hi", "hi"),
+    ("Bengali", "BENGALI", "bn", "bn"),
+    ("Vietnamese", "VIETNAMESE", "vi", "vi"),
+    ("Icelandic", "ICELANDIC", "is", "is"),
 ]
 
 # The installer texts of a language: English here, the package's own language once reviewed.
-for code in ("ar", "ur", "mr", "zh_hant"):
-    P.FOMOD_TEXT[code] = P.FOMOD_TEXT["en"]
+for _label, _ini, _column, _code in PACKAGES:
+    P.FOMOD_TEXT[_column] = P.FOMOD_TEXT["en"]
 
 REQUIRES_CORE = """\t<moduleDependencies>
 \t\t<fileDependency file="SKSE\\Plugins\\TranslationCore\\TranslationCore.dll" state="Active"/>
 \t</moduleDependencies>
 """
 
-# Each language's menu font: a fonts_en.swf in Data\Interface with the vanilla Futura names plus the
-# glyphs of that script (tested in game 26/12: menus render, no boxes). It replaces the vanilla
-# fonts_en.swf while the package is installed; the description says so. Font licences ship with it.
-FONTS = {
-    "ar": ("arabic-fonts_en.swf", "OFL-NotoNaskhArabic.txt"),
-    "ur": ("urdu-fonts_en.swf", "OFL-NotoNaskhArabic.txt"),
-    "mr": ("marathi-fonts_en.swf", "OFL-NotoSansDevanagari.txt"),
-    "zh_hant": ("chinese-traditional-fonts_en.swf", "OFL-NotoSansCJKtc.txt"),
-}
-FONT_DIR = ROOT / "tools" / "fonts" / "nucleo"
-INTERFACE_FOLDER = '\t\t<folder source="Interface" destination="Interface"/>\n'
+# The menu font (fonts_en.swf) is not part of these packages: the Auto Translation Core package
+# ships the combined font as an option. See the Core project.
 SKSE_FOLDER = '\t\t<folder source="SKSE\\Plugins\\MCMAutoTranslator" destination="SKSE\\Plugins\\MCMAutoTranslator"/>\n'
 
 
@@ -58,16 +53,12 @@ def main() -> None:
     plugin = ROOT / "native" / "build" / "release" / "MCMAutoTranslator.dll"
     gpl = ROOT.parent / "FollowerAutoInstinct" / "native" / "FollowerAutoInstinct-LICENSE.txt"
 
-    for (label, ini, column), code in zip(PACKAGES, ("ar", "ur", "mr", "zh_hant")):
+    for label, ini, column, code in PACKAGES:
         stage = stage_root / label
         plugins = stage / "SKSE" / "Plugins"
         mod = plugins / "MCMAutoTranslator"
         (mod / "licenses").mkdir(parents=True)
         shutil.copy2(plugin, plugins / "MCMAutoTranslator.dll")
-        font_file, font_licence = FONTS[code]
-        (stage / "Interface").mkdir()
-        shutil.copy2(FONT_DIR / font_file, stage / "Interface" / "fonts_en.swf")
-        shutil.copy2(FONT_DIR / font_licence, mod / "licenses" / font_licence)
         for variant, (mcm, names) in P.INI_VARIANTS.items():
             folder = stage / "Options" / variant / "SKSE" / "Plugins"
             folder.mkdir(parents=True)
@@ -78,16 +69,13 @@ def main() -> None:
         text = config.read_text(encoding="utf-8")
         text = text.replace("\t<requiredInstallFiles>", REQUIRES_CORE + "\t<requiredInstallFiles>", 1)
         if SKSE_FOLDER not in text:
-            raise SystemExit(f"{label}: the SKSE folder line is not in ModuleConfig.xml; the Interface folder would be lost")
-        text = text.replace(SKSE_FOLDER, SKSE_FOLDER + INTERFACE_FOLDER, 1)
+            raise SystemExit(f"{label}: the SKSE folder line is not in ModuleConfig.xml")
         config.write_text(text, encoding="utf-8", newline="\r\n")
         shutil.copy2(gpl, mod / "licenses" / "GPL-3.0.txt")
         (mod / "licenses" / "README.txt").write_text(
             "MCM Auto Translator, " + label + " package.\n"
             "This package has no translation models. They come from the TranslationCore package for this\n"
             "language, which must be installed first. Source of this package: " + P.GITHUB + "\n"
-            "Interface\\fonts_en.swf is the game's menu font file with the " + label + " glyphs added. It replaces\n"
-            "the vanilla fonts_en.swf while this package is installed. Font licence: " + font_licence + ".\n"
             "The MCM Auto Translator plugin is licensed under GPL-3.0 (GPL-3.0.txt).\n", encoding="utf-8", newline="\n")
 
         target = dist / f"MCM Auto Translator {VERSION} - {label}.zip"

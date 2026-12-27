@@ -217,6 +217,48 @@ namespace mcmat::text
 		}
 
 		// Folds an accented Latin letter to its base letter, lower case; 0 if not Latin.
+		// Indonesian (1.10): words no other list has (a short list, two of them needed).
+		const std::unordered_set<std::string_view>& IndonesianWords()
+		{
+			static const std::unordered_set<std::string_view> words{ "yang", "dengan", "untuk", "dari", "tidak", "ini", "itu", "akan", "atau",
+				"bisa", "saya", "anda", "sudah", "dalam", "pada", "tanpa", "oleh", "kami", "adalah", "dan" };
+			return words;
+		}
+
+		// Vietnamese-only letters (1.10): ơ ư đ ă, and the vowels with a tone mark (U+1EA0..U+1EF9).
+		bool IsViLetter(char32_t a_cp)
+		{
+			return a_cp == U'ơ' || a_cp == U'Ơ' || a_cp == U'ư' || a_cp == U'Ư' || a_cp == U'đ' || a_cp == U'Đ' ||
+			       a_cp == U'ă' || a_cp == U'Ă' || (a_cp >= 0x1EA0 && a_cp <= 0x1EF9);
+		}
+
+		// Devanagari (1.10): Hindi when its words beat Marathi's. Ties and no word: Marathi, as in 1.9.
+		bool HindiText(std::string_view a_text)
+		{
+			static const std::unordered_set<std::string_view> hindi{ "है", "हैं", "और", "में", "नहीं", "आप", "किया", "था", "हूँ", "यह", "वह", "को", "से" };
+			static const std::unordered_set<std::string_view> marathi{ "आहे", "आहेत", "आणि", "मी", "तुम्ही", "केले", "होते", "माझे", "नाही", "करा", "येथे", "ते" };
+			int hi = 0;
+			int mr = 0;
+			std::size_t start = 0;
+			for (std::size_t i = 0; i <= a_text.size(); ++i) {
+				// Bytes of a multi-byte character are never ASCII, so a word only ends at ASCII.
+				if (i < a_text.size() && !(a_text[i] == ' ' || a_text[i] == '\t' || a_text[i] == '.' || a_text[i] == ',' || a_text[i] == '!' ||
+				                           a_text[i] == '?' || a_text[i] == ':' || a_text[i] == ';' || a_text[i] == '(' || a_text[i] == ')' ||
+				                           a_text[i] == '[' || a_text[i] == ']' || a_text[i] == '/' || a_text[i] == '"' || a_text[i] == '-')) {
+					continue;
+				}
+				const auto word = a_text.substr(start, i - start);
+				if (hindi.contains(word)) {
+					++hi;
+				}
+				if (marathi.contains(word)) {
+					++mr;
+				}
+				start = i + 1;
+			}
+			return hi > mr;
+		}
+
 		char Fold(char32_t a_cp)
 		{
 			if (IsAsciiLetter(a_cp)) {
@@ -314,6 +356,10 @@ namespace mcmat::text
 		urduMarks += a_rhs.urduMarks;
 		arabicMarks += a_rhs.arabicMarks;
 		devanagari += a_rhs.devanagari;
+		bengali += a_rhs.bengali;
+		viMarks += a_rhs.viMarks;
+		isMarks += a_rhs.isMarks;
+		idHits += a_rhs.idHits;
 		words += a_rhs.words;
 		englishHits += a_rhs.englishHits;
 		portugueseHits += a_rhs.portugueseHits;
@@ -453,6 +499,10 @@ namespace mcmat::text
 			if (!prefix && frWeakWords.contains(word)) {
 				++tally.frWeak;
 			}
+			// Indonesian words (1.10).
+			if (!prefix && IndonesianWords().contains(word)) {
+				++tally.idHits;
+			}
 			prefix = false;
 			umlautU = false;
 			word.clear();
@@ -476,6 +526,25 @@ namespace mcmat::text
 			}
 			if (inTag) {
 				continue;  // tag names and attributes are not text
+			}
+			// 1.10: Vietnamese, Icelandic and Bengali letters. Fold has none of them, so they
+			// are counted here and split the word, as any other non-letter does.
+			if (IsViLetter(cp)) {
+				++tally.viMarks;
+				++tally.latinExtended;
+				flush();
+				continue;
+			}
+			if (cp == U'þ' || cp == U'Þ' || cp == U'ð' || cp == U'Ð') {
+				++tally.isMarks;
+				++tally.latinExtended;
+				flush();
+				continue;
+			}
+			if (cp >= 0x0980 && cp <= 0x09FF) {
+				++tally.bengali;
+				flush();
+				continue;
 			}
 			if (const char folded = Fold(cp); folded != 0) {
 				static constexpr std::u32string_view ptOwn = U"ãõçêâôÃÕÇÊÂÔ", itOwn = U"èìòùÈÌÒÙ", deOwn = U"äößÄÖẞ";
@@ -794,11 +863,17 @@ namespace mcmat::text
 			return "en-mr"sv;
 		case Lang::kChineseTraditional:
 			return "en-zh_hant"sv;
+		case Lang::kHindi:
+			return "en-hi"sv;
+		case Lang::kBengali:
+			return "en-bn"sv;
 		default:
 			break;
 		}
 
-		const auto model = a_target == Lang::kPolish ? "en-pl"sv : a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : german ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
+		// 1.10: Vietnamese, Icelandic and Indonesian are Latin too, but their own models come first.
+		const auto model = a_target == Lang::kVietnamese ? "en-vi"sv : a_target == Lang::kIcelandic ? "en-is"sv : a_target == Lang::kIndonesian ? "en-id"sv
+		                 : a_target == Lang::kPolish ? "en-pl"sv : a_target == Lang::kSpanish ? "en-es"sv : italian ? "en-it"sv : german ? "en-de"sv : french ? "en-fr"sv : "en-pt"sv;
 		if (t.englishHits > 0) {
 			return model;
 		}
@@ -812,7 +887,8 @@ namespace mcmat::text
 	{
 		constexpr Lang kAll[] = { Lang::kPortugueseBR, Lang::kRussian, Lang::kJapanese, Lang::kChinese,
 			                      Lang::kEnglish, Lang::kSpanish, Lang::kKorean, Lang::kItalian, Lang::kGerman, Lang::kFrench, Lang::kPolish,
-			                      Lang::kArabic, Lang::kUrdu, Lang::kMarathi, Lang::kChineseTraditional };
+			                      Lang::kArabic, Lang::kUrdu, Lang::kMarathi, Lang::kChineseTraditional,
+						Lang::kVietnamese, Lang::kIcelandic, Lang::kIndonesian, Lang::kHindi, Lang::kBengali };
 
 		std::string_view ModelCode(Lang a_lang)
 		{
@@ -845,6 +921,16 @@ namespace mcmat::text
 				return "mr"sv;
 			case Lang::kChineseTraditional:
 				return "zh_hant"sv;
+			case Lang::kVietnamese:
+				return "vi"sv;
+			case Lang::kIcelandic:
+				return "is"sv;
+			case Lang::kIndonesian:
+				return "id"sv;
+			case Lang::kHindi:
+				return "hi"sv;
+			case Lang::kBengali:
+				return "bn"sv;
 			default:
 				return "pt"sv;
 			}
@@ -865,12 +951,12 @@ namespace mcmat::text
 						if (trg != Lang::kEnglish) {
 							route += std::format("+en-{}", ModelCode(trg));
 						}
-						out.emplace(static_cast<int>(src) * 16 + static_cast<int>(trg), std::move(route));
+						out.emplace(static_cast<int>(src) * 32 + static_cast<int>(trg), std::move(route));
 					}
 				}
 				return out;
 			}();
-			const auto it = routes.find(static_cast<int>(a_source) * 16 + static_cast<int>(a_target));
+			const auto it = routes.find(static_cast<int>(a_source) * 32 + static_cast<int>(a_target));
 			return it == routes.end() ? std::string_view{} : std::string_view(it->second);
 		}
 
@@ -1019,11 +1105,14 @@ namespace mcmat::text
 			// Urdu's own letters make it Urdu. Devanagari is Marathi's (Hindi would count here).
 			// A line mixing scripts ("Iron Sword مرحبا") keeps the old rules: its Latin part decides.
 			const int latinLetters = t.asciiLetters + t.latinExtended;
-			if (t.arabic >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.devanagari == 0) {
+			if (t.arabic >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.devanagari + t.bengali == 0) {
 				return t.urduMarks > t.arabicMarks ? Lang::kUrdu : Lang::kArabic;
 			}
-			if (t.devanagari >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic == 0) {
-				return Lang::kMarathi;
+			if (t.devanagari >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.bengali == 0) {
+				return HindiText(a_text) ? Lang::kHindi : Lang::kMarathi;
+			}
+			if (t.bengali >= 2 && latinLetters == 0 && t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari == 0) {
+				return Lang::kBengali;
 			}
 			// Japanese never writes the simplified forms: "显示の伤害" is Chinese with a
 			// stray の, left as it is.
@@ -1067,6 +1156,13 @@ namespace mcmat::text
 			if (t.cyrillic > 0 || t.cjk > 0 || t.hangul > 0 || t.asciiLetters + t.latinExtended < 2 || t.words < 2) {
 				return std::nullopt;
 			}
+			// 1.10: letters only Icelandic or Vietnamese write; they decide before the word lists.
+			if (t.isMarks > 0 && t.englishHits == 0) {
+				return Lang::kIcelandic;
+			}
+			if (t.viMarks > 0 && t.englishHits == 0) {
+				return Lang::kVietnamese;
+			}
 			// A word only the player's language uses: the text is (partly) theirs already.
 			// Unless German wins clearly (1.4): "alle" is Italian too.
 			const auto latin = LatinLanguage(t, a_target, false);
@@ -1088,6 +1184,10 @@ namespace mcmat::text
 			}
 			if (latin) {
 				return latin;
+			}
+			// Indonesian (1.10): two of its words, and no English word.
+			if (t.idHits >= 2 && t.englishHits == 0) {
+				return Lang::kIndonesian;
 			}
 			// A line with a French sign but a shared word ("Vitesse de déplacement") on a page
 			// that is French: French, for every player but the French ones (1.5).
@@ -1145,7 +1245,7 @@ namespace mcmat::text
 				return;
 			}
 			const Tally t = Count(current);
-			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari > 0;
+			const bool  hasLetters = t.asciiLetters + t.latinExtended + t.cyrillic + t.kana + t.cjk + t.hangul + t.arabic + t.devanagari + t.bengali > 0;
 			pieces.push_back({ std::move(current), hasLetters });
 			current.clear();
 		};
@@ -1166,12 +1266,20 @@ namespace mcmat::text
 				pieces.push_back({ std::string(1, c), false });
 				continue;
 			}
-			// Translation files write a line break as the two characters \n.
-			if (c == '\\' && i + 1 < a_text.size() && a_text[i + 1] == 'n') {
-				flush();
-				pieces.push_back({ "\\n", false });
-				++i;
-				continue;
+			// Translation files write a line break as the two characters \n, sometimes
+			// doubled as \\n. Keep the whole run of backslashes plus the n as one piece,
+			// so no lone backslash is left at the end of the text before it.
+			if (c == '\\') {
+				std::size_t end = i;
+				while (end < a_text.size() && a_text[end] == '\\') {
+					++end;
+				}
+				if (end < a_text.size() && a_text[end] == 'n') {
+					flush();
+					pieces.push_back({ std::string(a_text.substr(i, end - i + 1)), false });
+					i = end;
+					continue;
+				}
 			}
 			current += c;
 		}
@@ -1381,6 +1489,12 @@ namespace mcmat::text
 		static constexpr std::string_view ur[] = { "(ترجمہ)", "ترجمہ", "(انگریزی میں)", "انگریزی میں" };
 		static constexpr std::string_view mr[] = { "(भाषांतर)", "भाषांतर", "(इंग्रजीत)", "इंग्रजीत" };
 		static constexpr std::string_view zhHant[] = { "(翻譯)", "翻譯", "(英文)", "（英文）" };
+		// 1.10: the labels of the new languages (written by the mod, to be checked by a native speaker).
+		static constexpr std::string_view vi[] = { "(Bản dịch)", "Bản dịch", "(tiếng Anh)", "(Tiếng Anh)" };
+		static constexpr std::string_view is[] = { "(Þýðing)", "Þýðing", "(á ensku)", "(Á ensku)" };
+		static constexpr std::string_view id[] = { "(Terjemahan)", "Terjemahan", "(dalam bahasa Inggris)", "(Dalam bahasa Inggris)" };
+		static constexpr std::string_view hi[] = { "(अनुवाद)", "अनुवाद", "(अंग्रेज़ी में)", "अंग्रेज़ी में" };
+		static constexpr std::string_view bn[] = { "(অনুবাদ)", "অনুবাদ", "(ইংরেজিতে)", "ইংরেজিতে" };
 		switch (a_target) {
 		case Lang::kArabic:
 			tails = ar;
@@ -1393,6 +1507,21 @@ namespace mcmat::text
 			break;
 		case Lang::kChineseTraditional:
 			tails = zhHant;
+			break;
+		case Lang::kVietnamese:
+			tails = vi;
+			break;
+		case Lang::kIcelandic:
+			tails = is;
+			break;
+		case Lang::kIndonesian:
+			tails = id;
+			break;
+		case Lang::kHindi:
+			tails = hi;
+			break;
+		case Lang::kBengali:
+			tails = bn;
 			break;
 		case Lang::kPolish:
 			tails = pl;

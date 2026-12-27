@@ -80,6 +80,16 @@ namespace mcmat::store
 				return "mr"sv;
 			case text::Lang::kChineseTraditional:
 				return "zh_hant"sv;
+			case text::Lang::kVietnamese:
+				return "vi"sv;
+			case text::Lang::kIcelandic:
+				return "is"sv;
+			case text::Lang::kIndonesian:
+				return "id"sv;
+			case text::Lang::kHindi:
+				return "hi"sv;
+			case text::Lang::kBengali:
+				return "bn"sv;
 			default:
 				return "ptbr"sv;
 			}

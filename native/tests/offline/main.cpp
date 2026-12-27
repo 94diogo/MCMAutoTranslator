@@ -102,7 +102,7 @@ int wmain(int argc, wchar_t** argv)
 		const std::pair<const char*, text::Lang> all[] = { { "pt", text::Lang::kPortugueseBR }, { "ru", text::Lang::kRussian },
 			{ "ja", text::Lang::kJapanese }, { "zh", text::Lang::kChinese }, { "en", text::Lang::kEnglish }, { "es", text::Lang::kSpanish },
 			{ "ko", text::Lang::kKorean }, { "it", text::Lang::kItalian }, { "de", text::Lang::kGerman }, { "fr", text::Lang::kFrench }, { "pl", text::Lang::kPolish },
-			{ "ar", text::Lang::kArabic }, { "ur", text::Lang::kUrdu }, { "mr", text::Lang::kMarathi }, { "zh_hant", text::Lang::kChineseTraditional } };
+			{ "ar", text::Lang::kArabic }, { "ur", text::Lang::kUrdu }, { "mr", text::Lang::kMarathi }, { "zh_hant", text::Lang::kChineseTraditional }, { "vi", text::Lang::kVietnamese }, { "is", text::Lang::kIcelandic }, { "id", text::Lang::kIndonesian }, { "hi", text::Lang::kHindi }, { "bn", text::Lang::kBengali } };
 		for (const auto& line : lines) {
 			std::cout << line << "\n";
 			for (const auto& [code, lang] : all) {
@@ -130,6 +130,11 @@ int wmain(int argc, wchar_t** argv)
 	else if (language == L"URDU") lang = text::Lang::kUrdu;
 	else if (language == L"MARATHI") lang = text::Lang::kMarathi;
 	else if (language == L"CHINESE_TRADITIONAL") lang = text::Lang::kChineseTraditional;
+	else if (language == L"VIETNAMESE") lang = text::Lang::kVietnamese;
+	else if (language == L"ICELANDIC") lang = text::Lang::kIcelandic;
+	else if (language == L"INDONESIAN") lang = text::Lang::kIndonesian;
+	else if (language == L"HINDI") lang = text::Lang::kHindi;
+	else if (language == L"BENGALI") lang = text::Lang::kBengali;
 
 	std::filesystem::create_directories(userDir);
 	store::Init(lang, userDir, modDir);

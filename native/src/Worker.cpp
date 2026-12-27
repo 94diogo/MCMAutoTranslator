@@ -86,6 +86,16 @@ namespace mcmat::worker
 				return "MCM کا ترجمہ مکمل: {} موڈز"sv;
 			case text::Lang::kMarathi:
 				return "MCM चे भाषांतर पूर्ण: {} मोड"sv;
+			case text::Lang::kVietnamese:
+				return "Đã dịch xong MCM: {} mod"sv;
+			case text::Lang::kIcelandic:
+				return "Þýðingu MCM lokið: {} mods"sv;
+			case text::Lang::kIndonesian:
+				return "Terjemahan MCM selesai: {} mod"sv;
+			case text::Lang::kHindi:
+				return "MCM का अनुवाद पूरा: {} मोड"sv;
+			case text::Lang::kBengali:
+				return "MCM অনুবাদ সম্পন্ন: {} মড"sv;
 			case text::Lang::kChineseTraditional:
 				return "MCM 翻譯完成: {} 個模組"sv;
 			case text::Lang::kFrench:
@@ -122,6 +132,16 @@ namespace mcmat::worker
 				return "MCM کا ترجمہ: {} از {} متن"sv;
 			case text::Lang::kMarathi:
 				return "MCM चे भाषांतर: {} / {} मजकूर"sv;
+			case text::Lang::kVietnamese:
+				return "Đang dịch MCM: {} / {}"sv;
+			case text::Lang::kIcelandic:
+				return "Þýði MCM: {} af {} textum"sv;
+			case text::Lang::kIndonesian:
+				return "Menerjemahkan MCM: {} dari {} teks"sv;
+			case text::Lang::kHindi:
+				return "MCM का अनुवाद: {} / {} टेक्स्ट"sv;
+			case text::Lang::kBengali:
+				return "MCM অনুবাদ চলছে: {} / {}"sv;
 			case text::Lang::kChineseTraditional:
 				return "正在翻譯MCM: {} / {}"sv;
 			case text::Lang::kFrench:
@@ -160,6 +180,16 @@ namespace mcmat::worker
 				return "MCM کا ترجمہ جاری ہے۔ کھیل روکنے پر بھی جاری رہتا ہے۔"sv;
 			case text::Lang::kMarathi:
 				return "MCM चे भाषांतर सुरू आहे. खेळ थांबलेला असतानाही सुरू राहते."sv;
+			case text::Lang::kVietnamese:
+				return "Đang dịch MCM. Tiếp tục khi game tạm dừng."sv;
+			case text::Lang::kIcelandic:
+				return "Þýði MCM. Heldur áfram meðan leikurinn er í hléi."sv;
+			case text::Lang::kIndonesian:
+				return "Menerjemahkan MCM. Berlanjut saat game dijeda."sv;
+			case text::Lang::kHindi:
+				return "MCM का अनुवाद जारी है। गेम रुका होने पर भी चलता है।"sv;
+			case text::Lang::kBengali:
+				return "MCM অনুবাদ চলছে। গেম বিরতিতে থাকলেও চলবে।"sv;
 			case text::Lang::kChineseTraditional:
 				return "正在翻譯MCM,遊戲暫停時繼續。"sv;
 			default:

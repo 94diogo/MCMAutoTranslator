@@ -24,6 +24,11 @@ namespace mcmat::text
 		kUrdu,                // 1.9: Arabic script with Urdu letters; ur-en / en-ur
 		kMarathi,             // 1.9: Devanagari; mr-en / en-mr
 		kChineseTraditional,  // 1.9: traditional Chinese; zh_hant-en / en-zh_hant
+		kVietnamese,          // 1.10: Latin script with Vietnamese letters and tone marks; vi-en / en-vi
+		kIcelandic,           // 1.10: Latin script with þ ð; is-en / en-is
+		kIndonesian,          // 1.10: Latin script, word list; id-en / en-id
+		kHindi,               // 1.10: Devanagari, Hindi words; hi-en / en-hi
+		kBengali,             // 1.10: Bengali script; bn-en / en-bn
 	};
 
 	// What a piece of text looks like, counted over its letters and words.
@@ -38,7 +43,11 @@ namespace mcmat::text
 		int arabic = 0;          // Arabic-script letters (Arabic, Urdu)
 		int urduMarks = 0;       // ٹ ڈ ڑ ں ے ہ ھ ۓ: Urdu letters
 		int arabicMarks = 0;     // ي ى ة ك: Arabic letters Urdu does not write
-		int devanagari = 0;      // Devanagari letters (Marathi)
+		int devanagari = 0;      // Devanagari letters (Marathi, Hindi)
+		int bengali = 0;         // Bengali script letters (1.10)
+		int viMarks = 0;         // Vietnamese-only letters: ơ ư đ ă and the tone-marked vowels (1.10)
+		int isMarks = 0;         // þ ð: Icelandic (1.10)
+		int idHits = 0;          // Indonesian words of the list (1.10)
 		int words = 0;
 		int englishHits = 0;     // words from the English list
 		int portugueseHits = 0;  // words from the Portuguese list

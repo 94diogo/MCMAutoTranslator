@@ -395,6 +395,21 @@ namespace mcmat::hook
 				case text::Lang::kMarathi:
 					format = "MCM Auto Translator: {} मजकूर बाकी आहेत. भाषांतर पाहण्यासाठी पृष्ठ पुन्हा उघडा."sv;
 					break;
+				case text::Lang::kVietnamese:
+					format = "MCM Auto Translator: còn {} văn bản. Mở lại trang để xem bản dịch."sv;
+					break;
+				case text::Lang::kIcelandic:
+					format = "MCM Auto Translator: {} textar eftir. Opnaðu síðuna aftur til að sjá þýðinguna."sv;
+					break;
+				case text::Lang::kIndonesian:
+					format = "MCM Auto Translator: sisa {} teks. Buka kembali halaman untuk melihat terjemahannya."sv;
+					break;
+				case text::Lang::kHindi:
+					format = "MCM Auto Translator: {} टेक्स्ट बाकी हैं। अनुवाद देखने के लिए पेज फिर से खोलें।"sv;
+					break;
+				case text::Lang::kBengali:
+					format = "MCM Auto Translator: {}টি লেখা বাকি। অনুবাদ দেখতে পাতাটি আবার খুলুন।"sv;
+					break;
 				case text::Lang::kChineseTraditional:
 					format = "MCM Auto Translator: 還剩 {} 段文字。重新打開頁面即可看到翻譯。"sv;
 					break;
