@@ -1,6 +1,6 @@
 # Teste de qualidade das origens e dos destinos pequenos (proposta, 27/12)
 
-Status: PROPOSTA. Nada foi rodado. Os textos, o revisor e o critério precisam de confirmação do autor antes da execução.
+Status: a etapa 1 (sem nativo) foi rodada pelo Core com critério adotado (seção 0). A etapa 2 (revisão nativa) não será feita, segundo o Core, em nome do autor. Confirmar com o autor.
 
 Pedido: sessão do Core, mensagem de 27/12. Motivo: o `ROTEIRO-ONDAS.md` do Core diz só "teste de tradução antes de publicar" e não define o procedimento.
 
@@ -29,7 +29,7 @@ Tokens: 6 de 6 conferidos em todos os idiomas que rodaram.
 
 - **Leitura:** hi, bn e id (tiny) não ficam abaixo de ar, ur e mr (base-memory). Então essa medida não mostra que os tiny sejam piores.
 - **Limite da medida:** é fraca. Linhas de uma palavra distorcem a média: "Enable" dá chrF 0.000 em vi (Bật → Pop). Por isso a etapa 1 não decide nada sozinha.
-- **Critério e limite:** ficam com o autor. Nenhum limite foi fixado aqui.
+- **Critério adotado (informado pela sessão do Core em nome do autor; confirmar com o autor):** tokens 100% e chrF médio ≥ 0,55. Todos os 9 idiomas medidos passam. O piso 0,55 é o menor valor já publicado (zh_hant), e a medida é fraca (linhas de uma palavra). Esta etapa é o único teste para origens sem revisor nativo; decisão em D11 (`docs/DECISOES-MIGRACAO.md`).
 
 ## 1. O que é testado
 
