@@ -11,18 +11,53 @@
 #include <unordered_set>
 #include <vector>
 
+// Two engines, one interface (Translate / Unload):
+//  - the Auto Translation Core (TranslationCore.dll in Data\SKSE\Plugins\TranslationCore), API v1. Preferred.
+//  - the mod's own engine (mcmat_translator.dll in Data\SKSE\Plugins\MCMAutoTranslator, models in its
+//    models\ folder), used only when the core is not there. This is the bridge for the packages published
+//    before the core existed (docs/DECISOES-MIGRACAO.md, D1). It goes away with the migration.
 namespace mcmat::engine
 {
 	namespace
 	{
+		enum class Backend
+		{
+			kUndecided,
+			kCore,
+			kLegacy,
+			kNone,
+		};
+
+		// Old engine ABI (mcmat_translator.dll, before the core).
+		struct LegacyModel;
+		using LegacyLoadFn = LegacyModel* (*)(const char*, const char*, const char*, const char*, char*, int);
+		using LegacyTranslateFn = int (*)(LegacyModel*, const char* const*, int, char**, char*, int);
+		using LegacyFreeFn = void (*)(char*);
+		using LegacyUnloadFn = void (*)(LegacyModel*);
+
 		struct State
 		{
 			std::filesystem::path                    modDir;
 			std::filesystem::path                    coreDir;  // Data\SKSE\Plugins\TranslationCore
+			Backend                                  backend = Backend::kUndecided;
+
+			// Core.
 			HMODULE                                  dll = nullptr;
 			bool                                     dllFailed = false;
 			const TcApi1*                            api = nullptr;
 			std::unordered_map<std::string, TcModel*> models;
+
+			// Legacy engine.
+			HMODULE                                  legacyDll = nullptr;
+			bool                                     legacyFailed = false;
+			LegacyLoadFn                             legacyLoad = nullptr;
+			LegacyTranslateFn                        legacyTranslate = nullptr;
+			LegacyFreeFn                             legacyFree = nullptr;
+			LegacyUnloadFn                           legacyUnload = nullptr;
+			std::unordered_map<std::string, LegacyModel*> legacyModels;
+			std::unordered_map<std::string, std::uint64_t> legacyLastUse;
+
+			// Shared by both engines.
 			std::unordered_set<std::string>          broken;  // do not retry this session
 			std::unordered_map<std::string, int>     failures;  // failed calls in a row, per model
 			std::unordered_map<std::string, std::uint64_t> lastUse;  // for the memory cap
@@ -41,7 +76,7 @@ namespace mcmat::engine
 			return { reinterpret_cast<const char*>(u8.data()), u8.size() };
 		}
 
-		bool LoadDll()
+		bool LoadCore()
 		{
 			auto& s = S();
 			if (s.api) {
@@ -68,8 +103,59 @@ namespace mcmat::engine
 			}
 			char version[128]{};
 			s.api->Version(version, sizeof(version));
-			spdlog::info("engine: loaded ({})", version);
+			spdlog::info("engine: core loaded ({})", version);
 			return true;
+		}
+
+		bool LoadLegacy()
+		{
+			auto& s = S();
+			if (s.legacyLoad) {
+				return true;
+			}
+			if (s.legacyFailed) {
+				return false;
+			}
+			const auto path = s.modDir / L"mcmat_translator.dll";
+			s.legacyDll = ::LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+			if (!s.legacyDll) {
+				s.legacyFailed = true;
+				spdlog::error("engine: cannot load {} (error {})", Utf8(path), ::GetLastError());
+				return false;
+			}
+			s.legacyLoad = reinterpret_cast<LegacyLoadFn>(::GetProcAddress(s.legacyDll, "mcmat_load"));
+			s.legacyTranslate = reinterpret_cast<LegacyTranslateFn>(::GetProcAddress(s.legacyDll, "mcmat_translate"));
+			s.legacyFree = reinterpret_cast<LegacyFreeFn>(::GetProcAddress(s.legacyDll, "mcmat_free"));
+			s.legacyUnload = reinterpret_cast<LegacyUnloadFn>(::GetProcAddress(s.legacyDll, "mcmat_unload"));
+			using VersionFn = const char* (*)();
+			const auto version = reinterpret_cast<VersionFn>(::GetProcAddress(s.legacyDll, "mcmat_version"));
+			if (!s.legacyLoad || !s.legacyTranslate || !s.legacyFree || !s.legacyUnload) {
+				s.legacyFailed = true;
+				s.legacyLoad = nullptr;
+				spdlog::error("engine: {} is not the expected library", Utf8(path));
+				return false;
+			}
+			spdlog::info("engine: legacy engine loaded ({})", version ? version() : "?");
+			return true;
+		}
+
+		Backend ChooseBackend()
+		{
+			auto& s = S();
+			if (s.backend != Backend::kUndecided) {
+				return s.backend;
+			}
+			std::error_code ec;
+			if (std::filesystem::exists(s.coreDir / L"TranslationCore.dll", ec) && LoadCore()) {
+				s.backend = Backend::kCore;
+			} else if (LoadLegacy()) {
+				s.backend = Backend::kLegacy;
+				spdlog::warn("engine: Auto Translation Core not found, using the mod's own engine");
+			} else {
+				s.backend = Backend::kNone;
+				spdlog::error("engine: no translation engine (Auto Translation Core or the mod's own engine); translation is off");
+			}
+			return s.backend;
 		}
 
 		std::uintmax_t ExpectedSize(std::string_view a_name);
@@ -247,6 +333,136 @@ namespace mcmat::engine
 			s.models.emplace(a_name, loaded);
 			return loaded;
 		}
+
+		// Legacy engine: models in <mod>\models\<pair>, the same ones shipped before 1.9.0.
+		LegacyModel* GetLegacyModel(const std::string& a_name)
+		{
+			auto& s = S();
+			if (const auto it = s.legacyModels.find(a_name); it != s.legacyModels.end()) {
+				return it->second;
+			}
+			if (s.broken.contains(a_name)) {
+				return nullptr;
+			}
+			const auto      dir = s.modDir / L"models" / a_name;
+			const auto      model = dir / L"model.bin";
+			const auto      vocabSrc = dir / L"vocab.src.spm";
+			const auto      vocabTrg = dir / L"vocab.trg.spm";
+			std::error_code ec;
+			if (!std::filesystem::exists(model, ec) || !std::filesystem::exists(vocabSrc, ec) || !std::filesystem::exists(vocabTrg, ec)) {
+				s.broken.insert(a_name);
+				spdlog::warn("engine: model {} is not installed", a_name);
+				return nullptr;
+			}
+			if (const auto size = std::filesystem::file_size(model, ec); ec || size != ExpectedSize(a_name)) {
+				s.broken.insert(a_name);
+				spdlog::error("engine: model {} is damaged (reinstall the mod)", a_name);
+				return nullptr;
+			}
+			while (s.legacyModels.size() >= 3) {
+				auto oldest = s.legacyModels.begin();
+				for (auto it = s.legacyModels.begin(); it != s.legacyModels.end(); ++it) {
+					if (s.legacyLastUse[it->first] < s.legacyLastUse[oldest->first]) {
+						oldest = it;
+					}
+				}
+				s.legacyUnload(oldest->second);
+				spdlog::info("engine: model {} released", oldest->first);
+				s.legacyModels.erase(oldest);
+			}
+			const auto modelPath = Utf8(model), srcPath = Utf8(vocabSrc), trgPath = Utf8(vocabTrg);
+
+			char  error[512]{};
+			auto* loaded = s.legacyLoad(modelPath.c_str(), srcPath.c_str(), trgPath.c_str(), nullptr /* no word shortlist: results must not depend on the batch */, error, sizeof(error));
+			if (!loaded) {
+				s.broken.insert(a_name);
+				spdlog::error("engine: model {} failed to load: {}", a_name, error);
+				return nullptr;
+			}
+			spdlog::info("engine: model {} ready", a_name);
+			s.legacyModels.emplace(a_name, loaded);
+			return loaded;
+		}
+
+		Result TranslateCore(const std::string& a_name, std::span<const std::string> a_in, std::vector<std::string>& a_out)
+		{
+			auto* model = GetModel(a_name);
+			if (!model) {
+				return Result::kUnavailable;
+			}
+			S().lastUse[a_name] = ++S().uses;
+
+			std::vector<const char*> inputs;
+			inputs.reserve(a_in.size());
+			for (const auto& text : a_in) {
+				inputs.push_back(text.c_str());
+			}
+			std::vector<char*> outputs(a_in.size(), nullptr);
+			char               error[512]{};
+			auto&              s = S();
+			const int          rc = s.api->Translate(model, inputs.data(), static_cast<int>(inputs.size()), outputs.data(), error, sizeof(error));
+			if (rc != 0) {
+				spdlog::error("engine: {} failed ({}): {}", a_name, rc, error);
+				// A model that failed is not used again: it is loaded fresh on the next
+				// call. Several failures in a row and it is left alone for the session.
+				s.api->ReleaseModel(model);
+				s.models.erase(a_name);
+				if (++s.failures[a_name] >= 6) {
+					s.broken.insert(a_name);
+					spdlog::error("engine: giving up on {} for this session", a_name);
+					return Result::kUnavailable;
+				}
+				return Result::kFailed;
+			}
+			s.failures[a_name] = 0;
+			a_out.reserve(outputs.size());
+			for (auto* out : outputs) {
+				a_out.emplace_back(out ? out : "");
+				if (out) {
+					s.api->Free(out);
+				}
+			}
+			return Result::kOk;
+		}
+
+		Result TranslateLegacy(const std::string& a_name, std::span<const std::string> a_in, std::vector<std::string>& a_out)
+		{
+			auto* model = GetLegacyModel(a_name);
+			if (!model) {
+				return Result::kUnavailable;
+			}
+			S().legacyLastUse[a_name] = ++S().uses;
+
+			std::vector<const char*> inputs;
+			inputs.reserve(a_in.size());
+			for (const auto& text : a_in) {
+				inputs.push_back(text.c_str());
+			}
+			std::vector<char*> outputs(a_in.size(), nullptr);
+			char               error[512]{};
+			auto&              s = S();
+			const int          rc = s.legacyTranslate(model, inputs.data(), static_cast<int>(inputs.size()), outputs.data(), error, sizeof(error));
+			if (rc != 0) {
+				spdlog::error("engine: {} failed ({}): {}", a_name, rc, error);
+				s.legacyUnload(model);
+				s.legacyModels.erase(a_name);
+				if (++s.failures[a_name] >= 6) {
+					s.broken.insert(a_name);
+					spdlog::error("engine: giving up on {} for this session", a_name);
+					return Result::kUnavailable;
+				}
+				return Result::kFailed;
+			}
+			s.failures[a_name] = 0;
+			a_out.reserve(outputs.size());
+			for (auto* out : outputs) {
+				a_out.emplace_back(out ? out : "");
+				if (out) {
+					s.legacyFree(out);
+				}
+			}
+			return Result::kOk;
+		}
 	}
 
 	void Init(std::filesystem::path a_modDir)
@@ -262,58 +478,34 @@ namespace mcmat::engine
 		if (a_in.empty()) {
 			return Result::kOk;
 		}
-		if (!LoadDll()) {
-			return Result::kUnavailable;
-		}
 		const std::string name(a_model);
-		auto*             model = GetModel(name);
-		if (!model) {
+		switch (ChooseBackend()) {
+		case Backend::kCore:
+			return TranslateCore(name, a_in, a_out);
+		case Backend::kLegacy:
+			return TranslateLegacy(name, a_in, a_out);
+		default:
 			return Result::kUnavailable;
 		}
-		S().lastUse[name] = ++S().uses;
-
-		std::vector<const char*> inputs;
-		inputs.reserve(a_in.size());
-		for (const auto& text : a_in) {
-			inputs.push_back(text.c_str());
-		}
-		std::vector<char*> outputs(a_in.size(), nullptr);
-		char               error[512]{};
-		auto&              s = S();
-		const int          rc = s.api->Translate(model, inputs.data(), static_cast<int>(inputs.size()), outputs.data(), error, sizeof(error));
-		if (rc != 0) {
-			spdlog::error("engine: {} failed ({}): {}", a_model, rc, error);
-			// A model that failed is not used again: it is loaded fresh on the next
-			// call. Several failures in a row and it is left alone for the session.
-			s.api->ReleaseModel(model);
-			s.models.erase(name);
-			if (++s.failures[name] >= 6) {
-				s.broken.insert(name);
-				spdlog::error("engine: giving up on {} for this session", a_model);
-				return Result::kUnavailable;
-			}
-			return Result::kFailed;
-		}
-		s.failures[name] = 0;
-		a_out.reserve(outputs.size());
-		for (auto* out : outputs) {
-			a_out.emplace_back(out ? out : "");
-			if (out) {
-				s.api->Free(out);
-			}
-		}
-		return Result::kOk;
 	}
 
 	void Unload()
 	{
 		auto& s = S();
-		for (auto& [name, model] : s.models) {
-			s.api->ReleaseModel(model);
+		if (s.api) {
+			for (auto& [name, model] : s.models) {
+				s.api->ReleaseModel(model);
+			}
 		}
-		if (!s.models.empty()) {
+		if (s.legacyUnload) {
+			for (auto& [name, model] : s.legacyModels) {
+				s.legacyUnload(model);
+			}
+		}
+		if (!s.models.empty() || !s.legacyModels.empty()) {
 			spdlog::info("engine: models released");
 		}
 		s.models.clear();
+		s.legacyModels.clear();
 	}
 }
