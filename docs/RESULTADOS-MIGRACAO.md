@@ -11,6 +11,12 @@ Branch: `migracao-core` (MCM e Core). Nada publicado no Nexus.
 - Efeito: os 11 pacotes antigos de 1.9.3 não traduzem. Os 8 pacotes leves das línguas novas dependem do Core e não são afetados por esse ponto.
 - Correção prevista: etapa F (um pacote de núcleo por idioma para as 11 línguas antigas), que faz a DLL principal achar o motor. Publicar a correção depende do autor.
 
+## 1b. Etapa 0 (status atual)
+
+- 0.1 feito: zip 1.9.3 de polonês sem `TranslationCore` em nenhum caminho (`releases/1.9.3/upload`).
+- 0.2 feito: decisão D1 em `docs/DECISOES-MIGRACAO.md`; ponte implementada em `native/src/Engine.cpp` (commit `2f64d8b`). Build: `tools/build.cmd`, 18/18 passos, 0 erros. A DLL nova contém as duas cadeias (`TranslationCore.dll` e `mcmat_translator.dll`).
+- 0.3 parcial: T10 e T11 só por leitura de código (`ChooseBackend`). Teste de carga real e de núcleo ausente exige o jogo ou um host de teste; fica pendente.
+
 ## 2. Etapa 2, item 1 (troca da DLL própria pelo núcleo)
 
 Status: **parcial, já existe no código.** `Engine.cpp` já usa `TC_GetApi(1)` do núcleo. Falta:
