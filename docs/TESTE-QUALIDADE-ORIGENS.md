@@ -9,7 +9,7 @@ Pedido: sessão do Core, mensagem de 27/12. Motivo: o `ROTEIRO-ONDAS.md` do Core
 O autor escolheu, em 27/12, começar por uma checagem sem falante nativo. Ela roda antes da revisão humana (seção 3) e não substitui a revisão.
 
 - **Procedimento:** cada linha de `golden/input_en.txt` (42 linhas) vai en → X → en com os modelos atuais do Core. Mede-se o chrF médio entre a entrada e a volta, e confere-se se os tokens (`%d`, `{}`, `<font>`, `\\n`) sobrevivem nas duas pontas.
-- **Script:** `tools/teste_ida_volta.py` no repo do Core (ainda não commitado lá). Saída em `docs/testes-migracao/` do Core.
+- **Script:** `tools/teste_ida_volta.py` no repo do Core, commit `5a4f944` (branch `migracao-core`, só esse arquivo). Saída em `docs/testes-migracao/` do Core.
 - **Resultado reportado pela sessão do Core (27/12, não conferido pelo MAT):**
 
 | Idioma | chrF médio (ida e volta) | Modelo |
