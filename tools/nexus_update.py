@@ -22,28 +22,28 @@ from nexus_publish import GAME, MOD, ROOT, upload as upload_single  # noqa: E402
 import nexus_publish  # noqa: E402
 
 FILES = [  # zip suffix, file name on the page, file description, INI Language= inside the zip
-    ("Portugues BR", "MCM Auto Translator - Portugues BR", "Brazilian Portuguese. Translates MCMs from the other nine languages.", "PTBR"),
-    ("Russian", "MCM Auto Translator - Russian", "Russian. Translates MCMs from the other nine languages.", "RUSSIAN"),
-    ("Japanese", "MCM Auto Translator - Japanese", "Japanese. Translates MCMs from the other nine languages.", "JAPANESE"),
-    ("Chinese Simplified", "MCM Auto Translator - Chinese Simplified", "Simplified Chinese. Translates MCMs from the other nine languages.", "CHINESE"),
-    ("Spanish", "MCM Auto Translator - Spanish", "Spanish. Translates MCMs from the other nine languages.", "SPANISH"),
-    ("Korean", "MCM Auto Translator - Korean", "Korean. Translates MCMs from the other nine languages.", "KOREAN"),
-    ("Italian", "MCM Auto Translator - Italian", "Italian. Translates MCMs from the other nine languages.", "ITALIAN"),
-    ("German", "MCM Auto Translator - German", "German. Translates MCMs from the other nine languages.", "GERMAN"),
-    ("French", "MCM Auto Translator - French", "French. Translates MCMs from the other nine languages.", "FRENCH"),
+    ("Portugues BR", "MCM Auto Translator - Portugues BR", "Português brasileiro. Traduz MCMs das outras nove línguas.", "PTBR"),
+    ("Russian", "MCM Auto Translator - Russian", "Русский. Переводит MCM с других девяти языков.", "RUSSIAN"),
+    ("Japanese", "MCM Auto Translator - Japanese", "日本語。他の9言語からMCMを翻訳します。", "JAPANESE"),
+    ("Chinese Simplified", "MCM Auto Translator - Chinese Simplified", "简体中文。从其他九种语言翻译 MCM。", "CHINESE"),
+    ("Spanish", "MCM Auto Translator - Spanish", "Español. Traduce MCM desde los otros nueve idiomas.", "SPANISH"),
+    ("Korean", "MCM Auto Translator - Korean", "한국어. 다른 9개 언어의 MCM을 번역합니다.", "KOREAN"),
+    ("Italian", "MCM Auto Translator - Italian", "Italiano. Traduce gli MCM dalle altre nove lingue.", "ITALIAN"),
+    ("German", "MCM Auto Translator - German", "Deutsch. Übersetzt MCMs aus den anderen neun Sprachen.", "GERMAN"),
+    ("French", "MCM Auto Translator - French", "Français. Traduit les MCM depuis les neuf autres langues.", "FRENCH"),
     ("Polish", "MCM Auto Translator - Polish", "Polski. Tłumaczy MCM z pozostałych dziesięciu języków.", "POLISH"),
     ("English", "MCM Auto Translator - English", "English. Translates MCMs from the other nine languages.", "ENGLISH"),
 ]
 # 1.9.0 new languages: they need the Auto Translation Core file of the same language (see the description)
 FILES_NEW = [
-    ("Arabic", "MCM Auto Translator - Arabic", "العربية. يحتاج إلى نواة الترجمة التلقائية (العربية). يترجم قوائم MCM من اللغات العشر الأخرى، ما عدا البولندية.", "ARABIC"),
-    ("Urdu", "MCM Auto Translator - Urdu", "اردو۔ آٹو ٹرانسلیشن کور (اردو) درکار ہے۔ پولش کے سوا دوسری دس زبانوں کے MCM مینو ترجمہ کرتی ہے۔", "URDU"),
-    ("Marathi", "MCM Auto Translator - Marathi", "मराठी. ऑटो ट्रान्सलेशन कोर (मराठी) आवश्यक आहे. पोलिश वगळता इतर दहा भाषांमधील MCM मेनू अनुवादित करते.", "MARATHI"),
-    ("Chinese Traditional", "MCM Auto Translator - Chinese Traditional", "繁體中文。需要 Auto Translation Core（繁體中文）。翻譯其他十種語言（波蘭語除外）的 MCM 選單。", "CHINESE_TRADITIONAL"),
-    ("Hindi", "MCM Auto Translator - Hindi", "हिन्दी. ऑटो ट्रान्सलेशन कोर (हिन्दी) आवश्यक है. पोलिश को छोड़कर अन्य दस भाषाओं के MCM मेनू अनुवादित करता है.", "HINDI"),
-    ("Bengali", "MCM Auto Translator - Bengali", "বাংলা। অটো ট্রান্সলেশন কোর (বাংলা) প্রয়োজন। পোলিশ ছাড়া অন্য দশটি ভাষার MCM মেনু অনুবাদ করে।", "BENGALI"),
-    ("Vietnamese", "MCM Auto Translator - Vietnamese", "Tiếng Việt. Cần Auto Translation Core (Tiếng Việt). Dịch menu MCM từ mười ngôn ngữ khác, trừ tiếng Ba Lan.", "VIETNAMESE"),
-    ("Icelandic", "MCM Auto Translator - Icelandic", "Íslenska. Krefst Auto Translation Core (Íslenska). Þýðir MCM-valmyndir úr hinum tíu tungumálunum, nema pólsku.", "ICELANDIC"),
+    ("Arabic", "MCM Auto Translator - Arabic", "العربية. يحتاج إلى [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (العربية). يترجم قوائم MCM من اللغات العشر الأخرى، ما عدا البولندية.", "ARABIC"),
+    ("Urdu", "MCM Auto Translator - Urdu", "اردو۔ [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (اردو) درکار ہے۔ پولش کے سوا دوسری دس زبانوں کے MCM مینو ترجمہ کرتی ہے۔", "URDU"),
+    ("Marathi", "MCM Auto Translator - Marathi", "मराठी. [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (मराठी) आवश्यक आहे. पोलिश वगळता दहा भाषांमधील MCM मेनू अनुवादित करते.", "MARATHI"),
+    ("Chinese Traditional", "MCM Auto Translator - Chinese Traditional", "繁體中文。需要 [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url]（繁體中文）。翻譯其他十種語言（波蘭語除外）的 MCM 選單。", "CHINESE_TRADITIONAL"),
+    ("Hindi", "MCM Auto Translator - Hindi", "हिन्दी. [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (हिन्दी) आवश्यक है. पोलिश को छोड़कर अन्य दस भाषाओं के MCM मेनू अनुवादित करता है.", "HINDI"),
+    ("Bengali", "MCM Auto Translator - Bengali", "বাংলা। [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (বাংলা) প্রয়োজন। পোলিশ ছাড়া অন্য দশটি ভাষার MCM মেনু অনুবাদ করে।", "BENGALI"),
+    ("Vietnamese", "MCM Auto Translator - Vietnamese", "Tiếng Việt. Cần [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (Tiếng Việt). Dịch menu MCM từ mười ngôn ngữ khác, trừ tiếng Ba Lan.", "VIETNAMESE"),
+    ("Icelandic", "MCM Auto Translator - Icelandic", "Íslenska. Krefst [url=https://www.nexusmods.com/skyrimspecialedition/mods/205544]Auto Translation Core[/url] (Íslenska). Þýðir MCM-valmyndir úr hinum tíu tungumálunum, nema pólsku.", "ICELANDIC"),
 ]
 NEW_FILES = {"MCM Auto Translator - French"} | {f[1] for f in FILES_NEW}  # may be created; the rest must exist
 SINGLE_LIMIT = 100 * 1024 * 1024
