@@ -140,3 +140,35 @@ Ponto em aberto: o log diz `translation-core 0.1.0`, mas o pacote instalado é o
 
 Ponto em aberto: o MAT 2.0.0 aparece no Vortex com um aviso amarelo, sem o botão Remove. A DLL está no staging e o jogo carregou o mod, então o aviso não impediu o teste.
 
+## 12. Teste no jogo: os 19 idiomas, um por vez (27/12, perfil MmXJHs_Hg)
+
+Método: para cada idioma, removi o núcleo anterior e instalei o MAT 2.0.0 (zip de `dist/`) escolhendo o idioma no instalador, depois o núcleo do idioma (0.1.4 onde existe, senão 0.2.0). Deploy, Play, Continue e Enter no "Yes" do save. Li o log e fechei o jogo pelo CloseMainWindow. Cópias de teste no Vortex: nenhuma sobrou (o zip do repositório fica no lugar).
+
+| Idioma | Núcleo | Log (linhas principais) | Textos | Resultado |
+|---|---|---|---|---|
+| Português (BR) | 0.1.4 | en-pt ready, `translated 78 texts from 3 mods` (ver §11) | 78 | ok |
+| Русский | 0.1.4 | en-ru ready | 290 de 4 mods | ok |
+| 日本語 | 0.1.4 | en-ja ready | 290 de 4 mods | ok |
+| 简体中文 | 0.1.4 | en-zh ready | 290 de 4 mods | ok |
+| Español | 0.1.4 | en-es ready | 288 de 3 mods | ok |
+| 한국어 | 0.1.4 | en-ko ready | 281 de 4 mods | ok |
+| Italiano | 0.1.4 | en-it ready | 286 de 3 mods | ok |
+| Deutsch | 0.1.4 | en-de ready | 288 de 3 mods | ok |
+| Français | 0.1.4 | en-fr ready | 286 de 3 mods | ok |
+| English | 0.1.4 | sem modelo en-en (o destino é o próprio inglês); só pt-en | 179 de 2 mods | ok |
+| Polski | 0.1.4 | en-pl ready | 288 de 3 mods | ok |
+| العربية | 0.2.0 | en-ar ready | 296 de 4 mods | ok |
+| اردو | 0.2.0 | en-ur ready | 297 de 4 mods | ok |
+| मराठी | 0.2.0 | en-mr ready | 299 de 4 mods | ok |
+| 繁體中文 | 0.2.0 | en-zh_hant ready | 299 de 4 mods | ok |
+| हिन्दी | 0.2.0 | en-hi ready | 290 de 4 mods | ok |
+| বাংলা | 0.2.0 | en-bn ready | 290 de 4 mods | ok |
+| Tiếng Việt | 0.2.0 | en-vi ready | 286 de 3 mods | ok |
+| Íslenska | 0.2.0 | en-is ready | 287 de 3 mods | ok |
+
+Em todos: `core loaded`, sem erro nem falha no log. A linha `translation-core 0.1.0` aparece igual nos pacotes 0.1.4 e 0.2.0 (mesmo ponto em aberto do §11).
+
+Não feito neste ciclo: conferir visualmente uma tela de MCM traduzida em cada idioma. Só o log foi verificado.
+
+Observações do instalador: a opção "Pre-populate installer options from existing mod" fazia o instalador abrir com português marcado; em cada rodada escolhi o idioma e conferi com zoom antes de avançar. Os núcleos 0.2.0 de árabe, urdu, marati, chinês tradicional, hindi, bengali e vietnamita pedem a fonte `fonts_en.swf` (marcada por padrão); o islandês não pede.
+
