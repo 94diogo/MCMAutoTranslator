@@ -179,4 +179,4 @@ Enviado: `MCM Auto Translator 2.0.0` como arquivo principal (id 7318625141308), 
 
 Os 19 arquivos de idioma continuam ativos na página até serem arquivados. O "Web UI add-on" (id 8656188) não está entre os 19 e ficou sem mudança.
 
-Pendente: arquivar os 19 pela aba Files. A API não tem comando de arquivar confirmado, e pelo navegador é preciso estar logado na conta do Nexus.
+Arquivados os 19 idiomas pela aba Files (menu da linha, "Archive", 28/12, pelo Chrome). Conferido pela API: 19 arquivados, 2 ativos (2.0.0 e Web UI add-on, este último sem mudança).
