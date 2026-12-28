@@ -172,3 +172,11 @@ Não feito neste ciclo: conferir visualmente uma tela de MCM traduzida em cada i
 
 Observações do instalador: a opção "Pre-populate installer options from existing mod" fazia o instalador abrir com português marcado; em cada rodada escolhi o idioma e conferi com zoom antes de avançar. Os núcleos 0.2.0 de árabe, urdu, marati, chinês tradicional, hindi, bengali e vietnamita pedem a fonte `fonts_en.swf` (marcada por padrão); o islandês não pede.
 
+
+## 13. Publicação no Nexus (27/12)
+
+Enviado: `MCM Auto Translator 2.0.0` como arquivo principal (id 7318625141308), zip de `dist/` com 1.157.085 bytes, sha256 5A5F155135C492346D56533F75CBEC6BACA47A7FA391D449B53F0C7DCE316C3F. Descrição e resumo de `releases/2.0.0/upload` trocados na mesma rodada (mod 203404, versão 2.0.0).
+
+Os 19 arquivos de idioma continuam ativos na página até serem arquivados. O "Web UI add-on" (id 8656188) não está entre os 19 e ficou sem mudança.
+
+Pendente: arquivar os 19 pela aba Files. A API não tem comando de arquivar confirmado, e pelo navegador é preciso estar logado na conta do Nexus.
